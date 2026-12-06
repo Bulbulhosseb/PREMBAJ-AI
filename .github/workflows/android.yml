@@ -11,10 +11,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -25,10 +25,18 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Create Android Project
+      - name: Prepare App and Icon
         run: |
-          mkdir -p www
+          mkdir -p www assets
+
           cp index.html www/index.html
+
+          if [ ! -f icon.png ]; then
+            echo "ERROR: Root folder-e icon.png paoa jayni"
+            exit 1
+          fi
+
+          cp icon.png assets/icon.png
 
           cat > package.json <<'EOF'
           {
@@ -40,7 +48,8 @@ jobs:
               "@capacitor/android": "^7.4.0"
             },
             "devDependencies": {
-              "@capacitor/cli": "^7.4.0"
+              "@capacitor/cli": "^7.4.0",
+              "@capacitor/assets": "latest"
             }
           }
           EOF
@@ -54,7 +63,13 @@ jobs:
           EOF
 
           npm install
+
           npx cap add android
+
+          npx @capacitor/assets generate --android \
+            --iconBackgroundColor '#4b006e' \
+            --splashBackgroundColor '#4b006e'
+
           npx cap sync android
 
       - name: Build Android APK
