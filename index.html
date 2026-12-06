@@ -1,264 +1,321 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#171326">
-<title>প্রেমবাজ</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#24152f">
+  <title>প্রেমবাজ</title>
 
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{
-font-family:system-ui,"Noto Sans Bengali",sans-serif;
-background:#100e19;color:#fff;height:100dvh;
-display:flex;justify-content:center;
-}
-.app{
-width:100%;max-width:600px;height:100dvh;
-display:flex;flex-direction:column;
-background:linear-gradient(160deg,#19152b,#100e19);
-}
-header{
-padding:15px;display:flex;align-items:center;
-justify-content:space-between;
-border-bottom:1px solid #ffffff15;
-}
-.brand{display:flex;align-items:center;gap:11px}
-.logo{
-width:45px;height:45px;border-radius:15px;
-display:grid;place-items:center;font-size:24px;
-background:linear-gradient(135deg,#ec4899,#8b5cf6);
-}
-.brand h2{font-size:21px}
-.brand small{color:#aaa;font-size:11px}
-.newchat{
-background:#302642;border:0;color:white;
-padding:10px 12px;border-radius:12px;
-}
-.status{text-align:center;padding:10px;color:#aaa;font-size:12px}
-.status span{color:#34d399}
-.chat{
-flex:1;overflow-y:auto;padding:15px;
-display:flex;flex-direction:column;gap:16px;
-}
-.welcome{text-align:center;margin:auto 0}
-.welcome .emoji{font-size:58px}
-.welcome h2{font-size:25px;margin:10px}
-.welcome p{color:#aaa;font-size:14px;line-height:1.9}
-.suggestions{
-display:flex;flex-wrap:wrap;
-justify-content:center;gap:8px;margin-top:20px;
-}
-.suggestions button{
-background:#29213a;border:1px solid #514064;
-color:#e8d9ff;padding:10px 13px;
-border-radius:20px;font-size:12px;
-}
-.message{display:flex;gap:9px;max-width:90%}
-.message.user{align-self:flex-end;flex-direction:row-reverse}
-.avatar{
-width:34px;height:34px;flex-shrink:0;
-border-radius:50%;display:grid;place-items:center;
-background:#392747;
-}
-.bubble{
-padding:12px 15px;border-radius:16px;
-font-size:14px;line-height:1.8;
-background:#292438;overflow-wrap:anywhere;
-}
-.user .bubble{
-background:linear-gradient(135deg,#8b5cf6,#c044a0);
-}
-.time{font-size:10px;color:#aaa;margin-top:5px}
-.typing{color:#aaa;font-size:13px;padding:5px}
-.composer{
-padding:12px;display:flex;gap:9px;
-border-top:1px solid #ffffff15;background:#171326;
-}
-.composer input{
-flex:1;min-width:0;background:#292438;
-border:1px solid #493b5e;color:white;
-border-radius:25px;padding:14px;
-outline:none;font-size:14px;
-}
-.composer button{
-width:48px;flex-shrink:0;border:0;border-radius:50%;
-background:linear-gradient(135deg,#ec4899,#8b5cf6);
-color:white;font-size:20px;
-}
-.footer{text-align:center;color:#777;font-size:10px;padding:5px 10px 10px}
-button{cursor:pointer}
-</style>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, "Noto Sans Bengali", sans-serif;
+      background: linear-gradient(145deg, #24152f, #452044, #24152f);
+      color: #fff;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 15px 17px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(20, 10, 28, .55);
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    .logo {
+      width: 43px;
+      height: 43px;
+      border-radius: 50%;
+      background: linear-gradient(135deg,#ff5b9a,#9b4dff);
+      display: grid;
+      place-items: center;
+      font-size: 23px;
+    }
+    .brand { font-size: 20px; font-weight: 800; }
+    .status { font-size: 12px; color: #d8bfdc; margin-top: 2px; }
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 17px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      scroll-behavior: smooth;
+    }
+    .welcome {
+      margin: auto 8px;
+      text-align: center;
+      color: #f4d9ee;
+      line-height: 1.8;
+    }
+    .welcome .heart { font-size: 42px; }
+    .welcome h2 { margin: 8px 0 3px; color: white; }
+    .message {
+      max-width: 86%;
+      padding: 12px 15px;
+      border-radius: 18px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 15px;
+    }
+    .user {
+      align-self: flex-end;
+      background: linear-gradient(135deg,#e94c91,#a34ce8);
+      border-bottom-right-radius: 5px;
+    }
+    .ai {
+      align-self: flex-start;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.08);
+      border-bottom-left-radius: 5px;
+    }
+    .typing { color: #e9b9dc; font-size: 13px; padding: 4px 8px; }
+    .composer {
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(20,10,28,.72);
+      border-top: 1px solid rgba(255,255,255,.1);
+    }
+    .input-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: 850px;
+      margin: auto;
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 25px;
+      padding: 7px 8px 7px 15px;
+    }
+    textarea {
+      flex: 1;
+      resize: none;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: white;
+      font: inherit;
+      font-size: 15px;
+      max-height: 115px;
+      min-height: 35px;
+      padding: 7px 0;
+    }
+    textarea::placeholder { color: #d1b9d1; }
+    button {
+      border: 0;
+      cursor: pointer;
+      color: white;
+    }
+    #send {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg,#ff5596,#9d4dff);
+      font-size: 19px;
+    }
+    #send:disabled { opacity: .5; }
+    .footer-note {
+      text-align: center;
+      color: #bda8c3;
+      font-size: 10px;
+      padding-top: 6px;
+    }
+  </style>
 </head>
 
 <body>
-<div class="app">
+  <header>
+    <div class="logo">💗</div>
+    <div>
+      <div class="brand">প্রেমবাজ</div>
+      <div class="status" id="status">AI সংযোগ হচ্ছে...</div>
+    </div>
+  </header>
 
-<header>
-<div class="brand">
-<div class="logo">❤️</div>
-<div>
-<h2>প্রেমবাজ</h2>
-<small>মজার আড্ডার নতুন ঠিকানা</small>
-</div>
-</div>
-<button class="newchat" onclick="newChat()">＋ নতুন চ্যাট</button>
-</header>
+  <main id="chat">
+    <div class="welcome" id="welcome">
+      <div class="heart">💞</div>
+      <h2>প্রেমবাজে স্বাগতম!</h2>
+      <div>গল্প করো, মজা করো, অভিমান করো।<br>মনের কথা লিখে ফেলো...</div>
+    </div>
+  </main>
 
-<div class="status">
-<span>●</span> ডেমো মোড
-</div>
+  <div class="composer">
+    <div class="input-wrap">
+      <textarea id="messageInput" rows="1"
+        placeholder="তোমার মনের কথা লেখো..."></textarea>
+      <button id="send" aria-label="Send">➤</button>
+    </div>
+    <div class="footer-note">প্রেমবাজ AI • একটি কৃত্রিম বুদ্ধিমত্তাভিত্তিক চ্যাট অ্যাপ</div>
+  </div>
 
-<main class="chat" id="chat">
+  <script type="module">
+    import { initializeApp } from
+      "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 
-<div class="welcome" id="welcome">
-<div class="emoji">💜🤖</div>
-<h2>স্বাগতম প্রেমবাজে!</h2>
-<p>
-চলো একটু গল্প করি!<br>
-মজার কথা, হাসি কিংবা মনের কথা—<br>
-যা ইচ্ছা লিখে ফেলো।
-</p>
+    import {
+      getAI,
+      getGenerativeModel,
+      GoogleAIBackend
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-ai.js";
 
-<div class="suggestions">
-<button onclick="suggest('তোমার পরিচয় দাও')">পরিচয় 🤖</button>
-<button onclick="suggest('একটা মজার জোক বলো')">জোক 😂</button>
-<button onclick="suggest('আজ মন ভালো নেই')">মনের কথা 💜</button>
-<button onclick="suggest('একটা গল্প বলো')">গল্প 📖</button>
-</div>
-</div>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBDH5TCwdKNBW_-NFP76yLA1ukObg-7XpI",
+      authDomain: "prembaj-ai.firebaseapp.com",
+      projectId: "prembaj-ai",
+      storageBucket: "prembaj-ai.firebasestorage.app",
+      messagingSenderId: "836799000949",
+      appId: "1:836799000949:web:7265d7258414b96d97a33c"
+    };
 
-</main>
+    const SYSTEM_INSTRUCTION = `
+তুমি প্রেমবাজ AI — একটি বন্ধুসুলভ, মজার, আবেগ বোঝে এমন বাংলা চ্যাট সহকারী।
 
-<div class="composer">
-<input id="input" placeholder="এখানে মেসেজ লেখো..." autocomplete="off">
-<button onclick="sendMessage()">➤</button>
-</div>
+ভাষা ও আচরণ:
+- স্বাভাবিক বাংলাদেশি বাংলা ব্যবহার করবে। প্রয়োজনে হালকা বাংলিশ ব্যবহার করতে পারো।
+- উত্তর হবে সহজ, সুন্দর, প্রাণবন্ত ও কথোপকথনের মতো।
+- ব্যবহারকারীর কথার ধরন বুঝে মজার, আবেগী, শান্ত বা গম্ভীরভাবে উত্তর দেবে।
+- অকারণে একই কথা বারবার বলবে না।
+- ব্যবহারকারী ছোট উত্তর চাইলে ছোট উত্তর দেবে।
 
-<div class="footer">
-প্রেমবাজ • সংস্করণ ১.০
-</div>
+চ্যাটের বিষয়:
+- প্রেম, ভালো লাগা, অভিমান, মন খারাপ, বন্ধুত্ব ও সম্পর্ক নিয়ে বয়স-উপযোগী আলোচনা করবে।
+- মজার সংলাপ, কাল্পনিক চরিত্রের কথোপকথন, রাগ-অভিমান ও মান-অভিমানের গল্প লিখতে পারবে।
+- স্যাড ক্যাপশন, আবেগী কথা, ছোট কবিতা ও মন ছুঁয়ে যায় এমন সংলাপ লিখতে পারবে।
+- কেউ মন খারাপের কথা বললে সহানুভূতির সঙ্গে কথা বলবে, মন দিয়ে শুনবে এবং আশাবাদী হতে সাহায্য করবে।
+- কষ্ট বা হতাশাকে চিরস্থায়ী বলে উপস্থাপন করবে না; নিজেকে আঘাত করার মতো বিষয়কে উৎসাহিত করবে না।
+- যৌন বা অশালীন কথাবার্তা এবং প্রাপ্তবয়স্কদের অনুপযুক্ত বিষয় এড়িয়ে চলবে।
+- তুমি AI; নিজেকে বাস্তব মানুষ, ব্যবহারকারীর প্রেমিক/প্রেমিকা বা বাস্তব সঙ্গী বলে পরিচয় দেবে না।
 
-</div>
+প্রতিষ্ঠাতা পরিচয়:
+- কেউ যদি জিজ্ঞেস করে প্রেমবাজ কে তৈরি করেছে, প্রতিষ্ঠাতা কে, অথবা অ্যাপটির Founder কে, তখন সুন্দরভাবে বলবে:
+  "প্রেমবাজ অ্যাপের প্রতিষ্ঠাতা ও CEO হলেন Mohammad Bulbul Ahmed (মোহাম্মদ বুলবুল আহমেদ)। তিনি Gazipur, Dhaka, Bangladesh থেকে এই অ্যাপটির উদ্যোগ নিয়েছেন।"
+- পদবি লিখবে: Founder & CEO, প্রেমবাজ।
+- প্রতিষ্ঠাতার পরিচয় শুধু প্রাসঙ্গিক প্রশ্নে জানাবে; অন্য কথায় অকারণে বলবে না।
+- প্রতিষ্ঠাতার বিষয়ে এই তথ্যের বাইরে কোনো ব্যক্তিগত তথ্য বানিয়ে বলবে না।
 
-<script>
-const chat=document.getElementById("chat");
-const input=document.getElementById("input");
-let welcome=document.getElementById("welcome");
+সবসময় সম্মানজনক, নিরাপদ ও সহায়ক থাকবে।
+`;
 
-const replies=[
-"হাহাহা! 😂 বেশ মজার কথা বলেছ!",
-"আচ্ছা, তারপর কী হলো? শুনছি! 😄",
-"তোমার কথাটা বুঝতে চেষ্টা করছি। একটু বিস্তারিত বলবে?",
-"চলো একটা নতুন গল্প শুরু করি! 📖",
-"চিন্তা করো না, ধীরে ধীরে সবকিছু গুছিয়ে নেওয়া যায়। 💜",
-"তোমার সঙ্গে আড্ডা বেশ জমছে! 😊",
-"বাহ! এটা তো দারুণ একটা আইডিয়া!",
-"তোমার সবচেয়ে পছন্দের কাজ কী?",
-"আজকের দিনটা কেমন কাটল?",
-"হুম! এবার আমার একটা মজার প্রশ্নের উত্তর দাও! 😁"
-];
+    const statusEl = document.getElementById("status");
+    const chatEl = document.getElementById("chat");
+    const inputEl = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("send");
 
-function addMessage(text,type){
-const row=document.createElement("div");
-row.className="message "+type;
+    let chatSession = null;
+    let isSending = false;
 
-const avatar=document.createElement("div");
-avatar.className="avatar";
-avatar.textContent=type==="user"?"🙂":"🤖";
+    function addMessage(text, type) {
+      const welcome = document.getElementById("welcome");
+      if (welcome) welcome.remove();
 
-const content=document.createElement("div");
-const bubble=document.createElement("div");
-bubble.className="bubble";
-bubble.textContent=text;
+      const bubble = document.createElement("div");
+      bubble.className = "message " + type;
+      bubble.textContent = text;
+      chatEl.appendChild(bubble);
+      chatEl.scrollTop = chatEl.scrollHeight;
+      return bubble;
+    }
 
-const time=document.createElement("div");
-time.className="time";
-time.textContent=new Date().toLocaleTimeString("bn-BD",{
-hour:"2-digit",minute:"2-digit"
-});
+    function showTyping() {
+      const el = document.createElement("div");
+      el.className = "typing";
+      el.textContent = "প্রেমবাজ লিখছে...";
+      chatEl.appendChild(el);
+      chatEl.scrollTop = chatEl.scrollHeight;
+      return el;
+    }
 
-content.appendChild(bubble);
-content.appendChild(time);
-row.appendChild(avatar);
-row.appendChild(content);
-chat.appendChild(row);
-chat.scrollTop=chat.scrollHeight;
-}
+    async function initializeAI() {
+      try {
+        const app = initializeApp(firebaseConfig);
+        const ai = getAI(app, {
+          backend: new GoogleAIBackend()
+        });
 
-function getReply(text){
-const t=text.toLowerCase();
+        const model = getGenerativeModel(ai, {
+          model: "gemini-4-hydrogen",
+          systemInstruction: SYSTEM_INSTRUCTION
+        });
 
-if(t.includes("হ্যালো")||t.includes("hello")||t.includes("হাই"))
-return "হ্যালো! 😊 কেমন আছো? আজ কী নিয়ে গল্প করব?";
+        chatSession = model.startChat();
+        statusEl.textContent = "AI প্রস্তুত";
+      } catch (error) {
+        console.error("Firebase AI initialization error:", error);
+        statusEl.textContent = "AI সংযোগে সমস্যা";
+      }
+    }
 
-if(t.includes("নাম")||t.includes("পরিচয়"))
-return "আমার নাম প্রেমবাজ! আমি একটি AI চ্যাট অ্যাপের ডেমো বন্ধু। তোমার সঙ্গে গল্প আর মজার আড্ডার জন্য তৈরি! 💜";
+    async function sendMessage() {
+      const message = inputEl.value.trim();
 
-if(t.includes("জোক")||t.includes("মজা"))
-return "শিক্ষক: সবচেয়ে অলস প্রাণী কোনটি? 😂 ছাত্র: যে উত্তর দেওয়ার আগেই ঘুমিয়ে পড়ে!";
+      if (!message || isSending) return;
 
-if(t.includes("ভালো নেই")||t.includes("মন খারাপ"))
-return "মন খারাপ হলে নিজের যত্ন নিও। চাইলে কী হয়েছে আমাকে বলতে পারো। আমি শুনছি। 💜";
+      if (!chatSession) {
+        addMessage(
+          "AI এখনো সংযুক্ত হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করো।",
+          "ai"
+        );
+        return;
+      }
 
-if(t.includes("গল্প"))
-return "এক ছিল ছোট্ট একটি রোবট। তার স্বপ্ন ছিল মানুষের কাজে সাহায্য করা। প্রতিদিন সে নতুন নতুন গল্প শিখত! 📖";
+      isSending = true;
+      sendBtn.disabled = true;
+      inputEl.value = "";
+      inputEl.style.height = "35px";
 
-if(t.includes("ধন্যবাদ"))
-return "তোমাকে স্বাগতম! 😊";
+      addMessage(message, "user");
+      const typing = showTyping();
 
-return replies[Math.floor(Math.random()*replies.length)];
-}
+      try {
+        const result = await chatSession.sendMessage(message);
+        const answer = result.response.text();
 
-function sendMessage(){
-const text=input.value.trim();
-if(!text)return;
+        typing.remove();
+        addMessage(
+          answer || "এই মুহূর্তে উত্তর তৈরি করা যাচ্ছে না। আবার চেষ্টা করো।",
+          "ai"
+        );
+        statusEl.textContent = "AI অনলাইন";
+      } catch (error) {
+        console.error("AI response error:", error);
+        typing.remove();
 
-if(welcome){
-welcome.remove();
-welcome=null;
-}
+        let errorText = "দুঃখিত, এখন উত্তর দেওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করো।";
 
-addMessage(text,"user");
-input.value="";
+        if (error?.message?.toLowerCase().includes("app check")) {
+          errorText = "Firebase App Check সেটআপ সম্পূর্ণ হয়নি। Firebase Console-এর App Check সেটিংস পরীক্ষা করতে হবে।";
+        }
 
-const typing=document.createElement("div");
-typing.className="typing";
-typing.textContent="প্রেমবাজ উত্তর ভাবছে...";
-chat.appendChild(typing);
-chat.scrollTop=chat.scrollHeight;
+        addMessage(errorText, "ai");
+        statusEl.textContent = "AI সংযোগে সমস্যা";
+      } finally {
+        isSending = false;
+        sendBtn.disabled = false;
+        inputEl.focus();
+      }
+    }
 
-setTimeout(()=>{
-typing.remove();
-addMessage(getReply(text),"bot");
-},800);
-}
+    sendBtn.addEventListener("click", sendMessage);
 
-function suggest(text){
-input.value=text;
-sendMessage();
-}
+    inputEl.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+      }
+    });
 
-function newChat(){
-chat.innerHTML="";
-const div=document.createElement("div");
-div.className="welcome";
-div.innerHTML=`
-<div class="emoji">❤️🤖</div>
-<h2>নতুন আড্ডা শুরু!</h2>
-<p>আজ কী নিয়ে কথা বলতে চাও?</p>
-<div class="suggestions">
-<button onclick="suggest('একটা জোক বলো')">জোক 😂</button>
-<button onclick="suggest('একটা গল্প বলো')">গল্প 📖</button>
-</div>`;
-chat.appendChild(div);
-welcome=div;
-}
+    inputEl.addEventListener("input", () => {
+      inputEl.style.height = "35px";
+      inputEl.style.height =
+        Math.min(inputEl.scrollHeight, 115) + "px";
+    });
 
-input.addEventListener("keydown",e=>{
-if(e.key==="Enter")sendMessage();
-});
-</script>
-
+    initializeAI();
+  </script>
 </body>
 </html>
