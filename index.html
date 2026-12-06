@@ -1,1 +1,275 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#171326">
+<title>PREMBAJ-AI</title>
 
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:system-ui,"Noto Sans Bengali",sans-serif;
+  background:#100e19;color:#fff;height:100dvh;
+  display:flex;justify-content:center;
+}
+.app{
+  width:100%;max-width:600px;height:100dvh;
+  display:flex;flex-direction:column;
+  background:linear-gradient(160deg,#19152b,#100e19);
+}
+header{
+  padding:17px;display:flex;align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid #ffffff15;
+}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{
+  width:43px;height:43px;border-radius:15px;
+  display:grid;place-items:center;font-size:23px;
+  background:linear-gradient(135deg,#ec4899,#8b5cf6);
+}
+.brand h2{font-size:19px}
+.brand small{color:#aaa;font-size:11px}
+.newchat{
+  background:#302642;border:0;color:white;
+  padding:10px 13px;border-radius:12px;
+}
+.status{
+  text-align:center;padding:10px;color:#aaa;
+  font-size:12px;
+}
+.status span{color:#34d399}
+.chat{
+  flex:1;overflow-y:auto;padding:15px;
+  display:flex;flex-direction:column;gap:16px;
+}
+.welcome{text-align:center;margin:auto 0}
+.welcome .emoji{font-size:55px}
+.welcome h2{font-size:25px;margin:10px}
+.welcome p{color:#aaa;font-size:14px;line-height:1.8}
+.suggestions{
+  display:flex;flex-wrap:wrap;justify-content:center;
+  gap:8px;margin-top:20px;
+}
+.suggestions button{
+  background:#29213a;border:1px solid #514064;
+  color:#e8d9ff;padding:10px 13px;
+  border-radius:20px;font-size:12px;
+}
+.message{display:flex;gap:9px;max-width:90%}
+.message.user{align-self:flex-end;flex-direction:row-reverse}
+.avatar{
+  width:33px;height:33px;flex-shrink:0;
+  border-radius:50%;display:grid;place-items:center;
+  background:#392747;
+}
+.bubble{
+  padding:12px 15px;border-radius:16px;
+  font-size:14px;line-height:1.8;
+  background:#292438;overflow-wrap:anywhere;
+}
+.user .bubble{
+  background:linear-gradient(135deg,#8b5cf6,#c044a0);
+}
+.time{font-size:10px;color:#aaa;margin-top:5px}
+.typing{color:#aaa;font-size:13px;padding:5px}
+.composer{
+  padding:12px;display:flex;gap:9px;
+  border-top:1px solid #ffffff15;
+  background:#171326;
+}
+.composer input{
+  flex:1;min-width:0;background:#292438;
+  border:1px solid #493b5e;color:white;
+  border-radius:25px;padding:14px;
+  outline:none;font-size:14px;
+}
+.composer button{
+  width:48px;border:0;border-radius:50%;
+  background:linear-gradient(135deg,#ec4899,#8b5cf6);
+  color:white;font-size:20px;
+}
+.footer{text-align:center;color:#777;font-size:10px;padding:5px 10px 10px}
+button{cursor:pointer}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <div class="brand">
+    <div class="logo">💬</div>
+    <div>
+      <h2>PREMBAJ-AI</h2>
+      <small>তোমার AI বন্ধুর আড্ডাখানা</small>
+    </div>
+  </div>
+  <button class="newchat" onclick="newChat()">＋ নতুন চ্যাট</button>
+</header>
+
+<div class="status">
+  <span>●</span> ডেমো মোড
+</div>
+
+<main class="chat" id="chat">
+
+  <div class="welcome" id="welcome">
+    <div class="emoji">🤖💜</div>
+    <h2>চলো একটু আড্ডা দিই!</h2>
+    <p>
+      আমি তোমার AI বন্ধু।<br>
+      গল্প, মজা, হাসি কিংবা মনের কথা—<br>
+      যেকোনো বিষয় নিয়ে কথা বলতে পারো।
+    </p>
+
+    <div class="suggestions">
+      <button onclick="suggest('তোমার পরিচয় দাও')">তোমার পরিচয় 🤖</button>
+      <button onclick="suggest('একটা মজার জোক বলো')">মজার জোক 😂</button>
+      <button onclick="suggest('আজ মন ভালো নেই')">মনের কথা 💜</button>
+      <button onclick="suggest('একটা গল্প বলো')">গল্প শোনাও 📖</button>
+    </div>
+  </div>
+
+</main>
+
+<div class="composer">
+  <input id="input" placeholder="এখানে মেসেজ লেখো..."
+  autocomplete="off">
+  <button onclick="sendMessage()">➤</button>
+</div>
+
+<div class="footer">
+  PREMBAJ-AI • AI Demo Version 1.0
+</div>
+
+</div>
+
+<script>
+const chat=document.getElementById("chat");
+const input=document.getElementById("input");
+const welcome=document.getElementById("welcome");
+
+let messages=[];
+
+const replies=[
+ "হাহাহা! 😂 বেশ মজার কথা বলেছ!",
+ "আচ্ছা, তারপর কী হলো? শুনছি! 😄",
+ "তোমার কথাটা বুঝতে চেষ্টা করছি। একটু বিস্তারিত বলবে?",
+ "আজকে একটা নতুন গল্প শুরু করা যাক! 📖",
+ "চিন্তা করো না, ধীরে ধীরে সবকিছু গুছিয়ে নেওয়া যায়। 💜",
+ "তোমার সঙ্গে আড্ডা দিতে ভালো লাগছে! 😊",
+ "বাহ! এটা তো দারুণ একটা আইডিয়া!",
+ "একটা প্রশ্ন করি? তোমার সবচেয়ে পছন্দের কাজ কী?",
+ "আজকের দিনটা কেমন কাটল তোমার?",
+ "হুম! এবার আমার একটা মজার প্রশ্নের উত্তর দাও তো! 😁"
+];
+
+function suggest(text){
+ input.value=text;
+ sendMessage();
+}
+
+function addMessage(text,type){
+ const row=document.createElement("div");
+ row.className="message "+type;
+
+ const avatar=document.createElement("div");
+ avatar.className="avatar";
+ avatar.textContent=type==="user"?"🙂":"🤖";
+
+ const content=document.createElement("div");
+ const bubble=document.createElement("div");
+ bubble.className="bubble";
+ bubble.textContent=text;
+
+ const time=document.createElement("div");
+ time.className="time";
+ time.textContent=new Date().toLocaleTimeString("bn-BD",{
+  hour:"2-digit",minute:"2-digit"
+ });
+
+ content.appendChild(bubble);
+ content.appendChild(time);
+ row.appendChild(avatar);
+ row.appendChild(content);
+
+ chat.appendChild(row);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function getReply(text){
+ const t=text.toLowerCase();
+
+ if(t.includes("হ্যালো")||t.includes("hello")||t.includes("হাই"))
+  return "হ্যালো! 😊 কেমন আছো? আজ কী নিয়ে গল্প করব?";
+
+ if(t.includes("নাম")||t.includes("পরিচয়"))
+  return "আমি PREMBAJ-AI এর ডেমো AI বন্ধু। তোমার সঙ্গে গল্প, মজা আর বিভিন্ন বিষয়ে কথা বলার জন্য তৈরি! 💜";
+
+ if(t.includes("জোক")||t.includes("মজা"))
+  return "শিক্ষক: বলো তো, সবচেয়ে অলস প্রাণী কোনটি? 😂 ছাত্র: যে প্রাণী উত্তর দেওয়ার আগেই ঘুমিয়ে পড়ে!";
+
+ if(t.includes("ভালো নেই")||t.includes("মন খারাপ"))
+  return "মন খারাপ হলে নিজের যত্ন নিও। চাইলে কী হয়েছে আমাকে বলতে পারো। আমি শুনছি। 💜";
+
+ if(t.includes("গল্প"))
+  return "এক ছিল ছোট্ট একটি রোবট। তার স্বপ্ন ছিল মানুষের কাজে সাহায্য করা। একদিন সে এমন এক বন্ধুর দেখা পেল, যার সঙ্গে প্রতিদিন নতুন নতুন গল্প হতো। 📖";
+
+ if(t.includes("ধন্যবাদ"))
+  return "তোমাকে স্বাগতম! 😊";
+
+ return replies[Math.floor(Math.random()*replies.length)];
+}
+
+function sendMessage(){
+ const text=input.value.trim();
+ if(!text)return;
+
+ if(welcome){
+  welcome.remove();
+  welcome=null;
+ }
+
+ addMessage(text,"user");
+ messages.push({role:"user",text});
+ input.value="";
+
+ const typing=document.createElement("div");
+ typing.className="typing";
+ typing.textContent="AI বন্ধু উত্তর ভাবছে...";
+ chat.appendChild(typing);
+ chat.scrollTop=chat.scrollHeight;
+
+ setTimeout(()=>{
+  typing.remove();
+  const answer=getReply(text);
+  addMessage(answer,"bot");
+  messages.push({role:"bot",text:answer});
+ },800);
+}
+
+function newChat(){
+ chat.innerHTML="";
+ messages=[];
+ const div=document.createElement("div");
+ div.className="welcome";
+ div.innerHTML=`
+ <div class="emoji">💜🤖</div>
+ <h2>নতুন আড্ডা শুরু!</h2>
+ <p>আজ কী নিয়ে কথা বলতে চাও?</p>
+ <div class="suggestions">
+ <button onclick="suggest('একটা জোক বলো')">জোক 😂</button>
+ <button onclick="suggest('একটা গল্প বলো')">গল্প 📖</button>
+ </div>`;
+ chat.appendChild(div);
+ welcome=div;
+}
+
+input.addEventListener("keydown",function(e){
+ if(e.key==="Enter")sendMessage();
+});
+</script>
+</body>
+  </html>
