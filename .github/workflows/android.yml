@@ -28,17 +28,16 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Restore Android Debug Signing Key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: prembaj-debug-keystore-v1
+
       - name: Check Required Files
         run: |
-          if [ ! -f index.html ]; then
-            echo "ERROR: index.html পাওয়া যায়নি"
-            exit 1
-          fi
-
-          if [ ! -f google-services.json ]; then
-            echo "ERROR: google-services.json পাওয়া যায়নি"
-            exit 1
-          fi
+          test -f index.html
+          test -f google-services.json
 
           python3 - <<'PY'
           import json
@@ -46,23 +45,17 @@ jobs:
 
           data = json.loads(Path("google-services.json").read_text())
           clients = data.get("client", [])
-
-          found = False
-          for client in clients:
-              package = client.get("client_info", {}).get(
+          found = any(
+              c.get("client_info", {}).get(
                   "android_client_info", {}
-              ).get("package_name")
-
-              if package == "com.prembaj.ai":
-                  found = True
-                  break
+              ).get("package_name") == "com.prembaj.ai"
+              for c in clients
+          )
 
           if not found:
-              raise SystemExit(
-                  "ERROR: google-services.json-এ com.prembaj.ai নেই"
-              )
+              raise SystemExit("Firebase package ID mismatch")
 
-          print("Firebase Android package verified.")
+          print("Firebase package verified.")
           PY
 
       - name: Create Capacitor Project
@@ -97,11 +90,8 @@ jobs:
           EOF
 
           npm install
-
           cp index.html www/index.html
-
           npx cap add android
-
           cp google-services.json android/app/google-services.json
 
       - name: Configure Google Services
@@ -113,7 +103,7 @@ jobs:
           app = Path("android/app/build.gradle")
 
           if not root.exists() or not app.exists():
-              raise SystemExit("Android Gradle files পাওয়া যায়নি")
+              raise SystemExit("Gradle files missing")
 
           content = root.read_text()
           plugin_line = "classpath 'com.google.gms:google-services:4.4.4'"
@@ -121,9 +111,7 @@ jobs:
           if plugin_line not in content:
               marker = "dependencies {"
               if marker not in content:
-                  raise SystemExit(
-                      "Root Gradle dependencies block পাওয়া যায়নি"
-                  )
+                  raise SystemExit("Gradle dependencies block missing")
 
               content = content.replace(
                   marker,
@@ -144,14 +132,20 @@ jobs:
           PY
 
       - name: Sync Capacitor Plugins
-        run: |
-          npx cap sync android
+        run: npx cap sync android
 
       - name: Build Android APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+
+      - name: Show APK SHA-256
+        run: |
+          keytool -list -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android \
+            -alias androiddebugkey | grep SHA256
 
       - name: Upload প্রেমবাজ APK
         uses: actions/upload-artifact@v4
