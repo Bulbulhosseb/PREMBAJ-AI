@@ -6,6 +6,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,36 +28,59 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Prepare App and Icon
+      - name: Check Required Files
         run: |
-          mkdir -p www assets
-
-          cp index.html www/index.html
-
-          if [ ! -f icon.png ]; then
-            echo "ERROR: icon.png paoa jayni"
+          if [ ! -f index.html ]; then
+            echo "ERROR: index.html পাওয়া যায়নি"
             exit 1
           fi
 
           if [ ! -f google-services.json ]; then
-            echo "ERROR: google-services.json paoa jayni"
+            echo "ERROR: google-services.json পাওয়া যায়নি"
             exit 1
           fi
 
-          cp icon.png assets/icon.png
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          data = json.loads(Path("google-services.json").read_text())
+          clients = data.get("client", [])
+
+          found = False
+          for client in clients:
+              package = client.get("client_info", {}).get(
+                  "android_client_info", {}
+              ).get("package_name")
+
+              if package == "com.prembaj.ai":
+                  found = True
+                  break
+
+          if not found:
+              raise SystemExit(
+                  "ERROR: google-services.json-এ com.prembaj.ai নেই"
+              )
+
+          print("Firebase Android package verified.")
+          PY
+
+      - name: Create Capacitor Project
+        run: |
+          mkdir -p www
 
           cat > package.json <<'EOF'
           {
-            "name": "prembaj",
+            "name": "prembaj-ai",
             "version": "1.0.0",
             "private": true,
             "dependencies": {
-              "@capacitor/core": "^7.4.0",
-              "@capacitor/android": "^7.4.0"
+              "@capacitor/core": "7.4.0",
+              "@capacitor/android": "7.4.0",
+              "@capacitor-firebase/app-check": "7.5.0"
             },
             "devDependencies": {
-              "@capacitor/cli": "^7.4.0",
-              "@capacitor/assets": "latest"
+              "@capacitor/cli": "7.4.0"
             }
           }
           EOF
@@ -63,16 +89,23 @@ jobs:
           {
             "appId": "com.prembaj.ai",
             "appName": "প্রেমবাজ",
-            "webDir": "www"
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https"
+            }
           }
           EOF
 
           npm install
 
+          cp index.html www/index.html
+
           npx cap add android
 
           cp google-services.json android/app/google-services.json
 
+      - name: Configure Google Services
+        run: |
           python3 - <<'PY'
           from pathlib import Path
 
@@ -80,16 +113,18 @@ jobs:
           app = Path("android/app/build.gradle")
 
           if not root.exists() or not app.exists():
-              raise SystemExit("ERROR: Android Gradle files paoa jayni")
+              raise SystemExit("Android Gradle files পাওয়া যায়নি")
 
           content = root.read_text()
-
-          plugin_line = "classpath 'com.google.gms:google-services:4.6.0'"
+          plugin_line = "classpath 'com.google.gms:google-services:4.4.4'"
 
           if plugin_line not in content:
               marker = "dependencies {"
               if marker not in content:
-                  raise SystemExit("ERROR: Root Gradle dependencies block paoa jayni")
+                  raise SystemExit(
+                      "Root Gradle dependencies block পাওয়া যায়নি"
+                  )
+
               content = content.replace(
                   marker,
                   marker + "\n        " + plugin_line,
@@ -101,15 +136,15 @@ jobs:
           apply_line = "apply plugin: 'com.google.gms.google-services'"
 
           if apply_line not in app_content:
-              app.write_text(app_content.rstrip() + "\n\n" + apply_line + "\n")
+              app.write_text(
+                  app_content.rstrip() + "\n\n" + apply_line + "\n"
+              )
 
-          print("Firebase Google Services plugin configured.")
+          print("Google Services configured.")
           PY
 
-          npx @capacitor/assets generate --android \
-            --iconBackgroundColor '#4b006e' \
-            --splashBackgroundColor '#4b006e'
-
+      - name: Sync Capacitor Plugins
+        run: |
           npx cap sync android
 
       - name: Build Android APK
