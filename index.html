@@ -467,7 +467,7 @@
     };
 
     let state = {
-      apiKey: AIzaSyBDH5TCwdKNBW_-NFP76yLA1ukObg-7XpI) || "",
+      apiKey: localStorage.getItem(STORAGE_KEYS.apiKey) || "",
       mood: localStorage.getItem(STORAGE_KEYS.mood) || "রোমান্টিক",
       userGender: localStorage.getItem(STORAGE_KEYS.gender) || "male",
       history: JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || "[]"),
