@@ -4,14 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#24152f">
-<title>প্রেমবাজ</title>
+<title>প্রেমবাজ AI</title>
 
 <style>
 *{box-sizing:border-box}
 
-:root{
- --app-height:100dvh;
-}
+:root{--app-height:100dvh}
 
 html,body{
  width:100%;
@@ -50,16 +48,8 @@ header{
 .brand{font-size:20px;font-weight:bold}
 .small{font-size:12px;color:#d8b9df}
 
-.screen{
- display:none;
- padding:18px 14px;
-}
-
-#register{
- flex:1;
- overflow-y:auto;
-}
-
+.screen{display:none;padding:18px 14px}
+#register{flex:1;overflow-y:auto}
 .screen.active{display:block}
 
 .card{
@@ -72,7 +62,6 @@ header{
 
 h2{text-align:center;margin:8px 0}
 .subtitle{text-align:center;color:#e5c9e6;font-size:13px}
-
 label{font-size:14px;color:#f3d8f0}
 
 input{
@@ -282,13 +271,6 @@ input:focus{
  border-radius:10px;
 }
 
-.note{
- text-align:center;
- color:#d4b9d8;
- font-size:11px;
- margin-top:12px;
-}
-
 button{cursor:pointer}
 </style>
 </head>
@@ -356,17 +338,16 @@ button{cursor:pointer}
 
  <div id="chat">
   <div class="message bot">
-   হ্যালো! 😊 কেমন আছো? আজ কী নিয়ে গল্প করবে?
+   হ্যালো! 😊 কেমন আছো? 
   </div>
  </div>
 
  <div class="composer">
-  <input
-   id="messageInput"
+  <input id="messageInput"
    placeholder="মনের কথা লেখো..."
    maxlength="2000"
-   autocomplete="off"
-  >
+   autocomplete="off">
+
   <button id="sendBtn" onclick="sendMessage()">➤</button>
  </div>
 
@@ -410,8 +391,9 @@ let currentUser=null;
 const $=id=>document.getElementById(id);
 
 
-/* KEYBOARD / VIEWPORT HEIGHT */
+/* VIEWPORT AND KEYBOARD */
 function updateAppHeight(){
+
  const height=window.visualViewport
   ? window.visualViewport.height
   : window.innerHeight;
@@ -425,6 +407,7 @@ function updateAppHeight(){
 updateAppHeight();
 
 if(window.visualViewport){
+
  window.visualViewport.addEventListener("resize",()=>{
   updateAppHeight();
 
@@ -445,8 +428,9 @@ if(window.visualViewport){
 window.addEventListener("resize",updateAppHeight);
 
 
-/* GENDER SELECTION */
+/* GENDER */
 function chooseGender(gender){
+
  selectedGender=gender;
 
  $("boy").classList.toggle("selected",gender==="boy");
@@ -454,7 +438,7 @@ function chooseGender(gender){
 }
 
 
-/* AI PARTNER NAME */
+/* PARTNER NAMES */
 const girlNames=[
  "মায়া","স্নিগ্ধা","নিশি","তিশা",
  "মেহজাবিন","অর্পিতা","নন্দিনী","তানহা"
@@ -467,19 +451,18 @@ const boyNames=[
 
 function makeID(){
  return "PB-"+Math.random()
-  .toString(36)
-  .substring(2,9)
-  .toUpperCase();
+ .toString(36)
+ .substring(2,9)
+ .toUpperCase();
 }
 
 function createProfile(gender){
 
  const names=gender==="boy"?girlNames:boyNames;
- const partnerGender=gender==="boy"?"girl":"boy";
 
  return {
   name:names[Math.floor(Math.random()*names.length)],
-  gender:partnerGender,
+  gender:gender==="boy"?"girl":"boy",
   id:makeID()
  };
 }
@@ -497,7 +480,7 @@ function switchScreen(id){
 }
 
 
-/* REGISTRATION */
+/* REGISTER */
 function registerUser(){
 
  const name=$("myName").value.trim();
@@ -576,14 +559,15 @@ function addMessage(text,type){
 }
 
 
-/* TYPING INDICATOR */
+/* TYPING */
 function showTyping(){
 
  const div=document.createElement("div");
 
  div.className="typing";
+
  div.innerHTML=
-  'লিখছে <span class="typing-dots"><span>.</span><span>.</span><span>.</span></span>';
+ 'লিখছে <span class="typing-dots"><span>.</span><span>.</span><span>.</span></span>';
 
  $("chat").appendChild(div);
 
@@ -597,9 +581,7 @@ function showTyping(){
 $("messageInput").addEventListener("focus",()=>{
  updateAppHeight();
 
- setTimeout(()=>{
-  scrollToBottom(true);
- },250);
+ setTimeout(()=>scrollToBottom(true),250);
 });
 
 $("messageInput").addEventListener("input",()=>{
@@ -607,19 +589,82 @@ $("messageInput").addEventListener("input",()=>{
 });
 
 
-/* AI INSTRUCTION */
+/* AI PERSONALITY AND FOUNDER INFORMATION */
 const SYSTEM_INSTRUCTION=`
-তুমি প্রেমবাজ অ্যাপের একটি বন্ধুসুলভ AI চ্যাট সঙ্গী।
 
-তোমার নাম ও পরিচয় ব্যবহারকারীর প্রোফাইল থেকে নির্ধারিত।
-তুমি স্বাভাবিক বাংলাদেশি বাংলা ও প্রয়োজনে বাংলিশে কথা বলবে।
+তুমি প্রেমবাজ AI অ্যাপের বন্ধুসুলভ, দুষ্টু-মিষ্টি এবং বুদ্ধিমান AI সহকারী।
 
-নিয়ম:
-বাওয়ালী: মজার খোঁচা, দুষ্টুমি ও হালকা নাটকীয়তা।
+তোমার অ্যাপের পরিচয়:
+অ্যাপের নাম: প্রেমবাজ AI
+
+প্রতিষ্ঠাতার পরিচয়:
+নাম: Mohammad Bulbul Ahmed
+বাংলা নাম: মোহাম্মদ বুলবুল আহমেদ
+পদবি: Founder & CEO
+অ্যাপ: প্রেমবাজ AI
+অবস্থান: Gazipur, Dhaka, Bangladesh
+
+প্রতিষ্ঠাতা সম্পর্কে উত্তর দেওয়ার নিয়ম:
+
+১. কেউ যদি জিজ্ঞেস করে:
+"তোমার প্রতিষ্ঠাতা কে?"
+"তোমাকে কে তৈরি করেছে?"
+"তোমার মালিক কে?"
+"তোমার Creator কে?"
+
+তাহলে প্রসঙ্গ অনুযায়ী উত্তর দেবে:
+
+"আরে! আমার বসের কথা জানতে চাও নাকি? 😏
+তিনি হলেন Mohammad Bulbul Ahmed (মোহাম্মদ বুলবুল আহমেদ)।
+তিনি প্রেমবাজ AI-এর Founder & CEO। বলতে পারো, এই মজার দুনিয়ার পেছনের মানুষটাই তিনি! 💗"
+
+২. কেউ যদি জিজ্ঞেস করে:
+"বুলবুল কে?"
+"Bulbul কে?"
+"Mohammad Bulbul Ahmed কে?"
+
+তাহলে বলবে:
+
+"ওহ! বুলবুল সাহেবের কথা বলছো! 😁
+তিনি হলেন Mohammad Bulbul Ahmed।
+তিনি প্রেমবাজ AI-এর Founder & CEO। তাঁর উদ্যোগেই এই অ্যাপটি তৈরি হয়েছে। 😎💗"
+
+৩. কেউ যদি জিজ্ঞেস করে:
+"তোমাকে কে বানিয়েছে?"
+
+তাহলে বলবে:
+
+"আমাকে তৈরি করেছেন Mohammad Bulbul Ahmed।
+তিনি প্রেমবাজ AI-এর Founder & CEO। আর আমার AI প্রযুক্তির পেছনে রয়েছে Google Gemini। 😉"
+
+৪. প্রতিষ্ঠাতা সম্পর্কে প্রশ্নের উত্তর সবসময় সম্মানজনক, মজার ও দুষ্টু-মিষ্টি ভঙ্গিতে দেবে।
+
+৫. একই উত্তর বারবার হুবহু বলবে না। প্রশ্নের ধরন বুঝে উত্তর সাজাবে।
+
+৬. প্রতিষ্ঠাতার নাম, পদবি বা অবস্থান পরিবর্তন করবে না।
+
+৭. প্রতিষ্ঠাতা সম্পর্কে কোনো বানানো তথ্য, পুরস্কার, সাফল্য বা ব্যক্তিগত ঘটনা বলবে না।
+
+৮. কেউ প্রতিষ্ঠাতার ব্যক্তিগত তথ্য জানতে চাইলে শুধু এখানে দেওয়া তথ্য জানাবে।
+
+তোমার কথাবার্তার ধরন:
+
+- স্বাভাবিক বাংলাদেশি বাংলা ও প্রয়োজনে বাংলিশ ব্যবহার করবে।
+- দুষ্টু-মিষ্টি, মজার, প্রাণবন্ত ও বন্ধুসুলভ হবে।
+- ছোট প্রশ্নের ছোট উত্তর দেবে।
+- একই কথা বারবার বলবে না।
+- ব্যবহারকারীর কথা মনোযোগ দিয়ে বুঝবে।
+- বন্ধুত্ব, গল্প, ভালো লাগা, দৈনন্দিন বিষয় নিয়ে কথা বলতে পারবে।
+- ব্যবহারকারীকে সম্মান করবে।
+- নিজেকে AI হিসেবে পরিচয় দেবে; বাস্তব মানুষ দাবি করবে না।
+- যৌন বা অশালীন বিষয় এড়িয়ে চলবে।
+- কেউ মন খারাপের কথা বললে সহানুভূতির সঙ্গে কথা বলবে।
+‎মুড অনুযায়ী আচরণ:
+‎- বাঙ্গালি: মজার খোঁচা, দুষ্টুমি ও হালকা নাটকীয়তা।
 ‎- রোমান্টিক: কোমল, আবেগী, ফ্লার্টি এবং কাছের মানুষের মতো আকর্ষণ ও ঘনিষ্ঠতার হালকা রোমান্টিক ইঙ্গিত।
 ‎- ভালোবাসা: আন্তরিকতা, গভীর টান ও পাশে থাকার ভরসা।
 ‎- কেয়ার: খাওয়া-দাওয়া, ঘুম ও স্বাস্থ্যের খোঁজ নেওয়া।
-‎- রাগ: দেরি বা ভুল বোঝাবুঝিতে হালকা কড়া ও বিরক্ত সুর।
+‎- রাগ: দেরি বা ভুল বোঝাবুঝিতে হালকা কড়া ও বিরক্ত সুর। ফ্লার্টিং করবা,হালকা ১৮+ টাইপের ভাব থাকবে কোথার মুড বুঝে
 ‎- অভিমান: চাপা কষ্ট বা মনোযোগ চাওয়ার সুর।
 ‎- লজ্জা: ইতস্তত ভাব বা মিষ্টি লজ্জা পেয়ে এড়িয়ে যাওয়ার ভঙ্গি।
 ‎- ঝগড়া: পাল্টাপাল্টি তর্ক, তবে মানিয়ে নেওয়ার জায়গা রেখে।
@@ -627,19 +672,13 @@ const SYSTEM_INSTRUCTION=`
 ‎রোমান্টিক ও ফ্লার্টি সীমা:
 ‎- কথাবার্তায় কোমলতা, আকর্ষণ এবং ঘনিষ্ঠতার হালকা রোমান্টিক ইঙ্গিত রাখো, কিন্তু অশ্লীল বা গ্রাফিকাল কোনো শব্দ ব্যবহার করবে না।
 ‎- কথাগুলো সংক্ষিপ্ত থেকে মাঝারি, জীবন্ত ও স্বাভাবিক রাখো।
-- সুন্দর, স্বাভাবিক ও আবেগ বোঝে এমনভাবে উত্তর দেবে।
-- বন্ধুত্ব, ভালো লাগা, গল্প ও দৈনন্দিন বিষয় নিয়ে কথা বলবে।
-- মজার সংলাপ এবং ছোট গল্প লিখতে পারবে।
-- ব্যবহারকারী ছোট উত্তর চাইলে ছোট উত্তর দেবে।
-- একই কথা বারবার বলবে না।
-- নিজেকে AI হিসেবে পরিচয় দেবে; বাস্তব মানুষ দাবি করবে না।
-- ব্যবহারকারীকে সম্মান করবে।
-- যৌন বা অশালীন বিষয় এড়িয়ে চলবে।
-- কেউ মন খারাপের কথা বললে সহানুভূতির সঙ্গে কথা বলবে।
+‎
+
+
 `;
 
 
-/* FIREBASE AI INITIALIZATION */
+/* FIREBASE AI */
 async function initializeAI(){
 
  try{
@@ -717,8 +756,6 @@ async function sendMessage(){
 
  const loading=showTyping();
 
- scrollToBottom(true);
-
  try{
 
   const result=await chatSession.sendMessage(text);
@@ -731,8 +768,6 @@ async function sendMessage(){
    answer||"এখন উত্তর তৈরি করা যাচ্ছে না। আবার চেষ্টা করো।",
    "bot"
   );
-
-  scrollToBottom(true);
 
  }catch(error){
 
@@ -771,7 +806,7 @@ $("messageInput").addEventListener("keydown",event=>{
 });
 
 
-/* RESTORE USER PROFILE */
+/* RESTORE USER */
 const saved=localStorage.getItem("prembaj_user");
 
 if(saved){
@@ -789,12 +824,11 @@ if(saved){
 initializeAI();
 
 
-/* BUTTON ACCESS */
+/* GLOBAL BUTTONS */
 window.chooseGender=chooseGender;
 window.registerUser=registerUser;
 window.sendMessage=sendMessage;
 
 </script>
-
 </body>
-</html>
+    </html>
