@@ -28,16 +28,10 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Restore Android Debug Signing Key
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: prembaj-debug-keystore-v1
-
       - name: Check Required Files
         run: |
-          test -f index.html
-          test -f google-services.json
+          test -f index.html || exit 1
+          test -f google-services.json || exit 1
 
           python3 - <<'PY'
           import json
@@ -45,17 +39,18 @@ jobs:
 
           data = json.loads(Path("google-services.json").read_text())
           clients = data.get("client", [])
+
           found = any(
-              c.get("client_info", {}).get(
-                  "android_client_info", {}
-              ).get("package_name") == "com.prembaj.ai"
+              c.get("client_info", {})
+               .get("android_client_info", {})
+               .get("package_name") == "com.prembaj.ai"
               for c in clients
           )
 
           if not found:
-              raise SystemExit("Firebase package ID mismatch")
+              raise SystemExit("Firebase package name mismatch")
 
-          print("Firebase package verified.")
+          print("Firebase configuration verified")
           PY
 
       - name: Create Capacitor Project
@@ -103,19 +98,19 @@ jobs:
           app = Path("android/app/build.gradle")
 
           if not root.exists() or not app.exists():
-              raise SystemExit("Gradle files missing")
+              raise SystemExit("Gradle files not found")
 
           content = root.read_text()
-          plugin_line = "classpath 'com.google.gms:google-services:4.4.4'"
+          plugin = "classpath 'com.google.gms:google-services:4.4.4'"
 
-          if plugin_line not in content:
+          if plugin not in content:
               marker = "dependencies {"
               if marker not in content:
-                  raise SystemExit("Gradle dependencies block missing")
+                  raise SystemExit("Dependencies block not found")
 
               content = content.replace(
                   marker,
-                  marker + "\n        " + plugin_line,
+                  marker + "\n        " + plugin,
                   1
               )
               root.write_text(content)
@@ -128,7 +123,7 @@ jobs:
                   app_content.rstrip() + "\n\n" + apply_line + "\n"
               )
 
-          print("Google Services configured.")
+          print("Google Services configured")
           PY
 
       - name: Sync Capacitor Plugins
@@ -140,16 +135,21 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Verify APK
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$APK"
+          ls -lh "$APK"
+          echo "APK successfully created"
+
       - name: Show APK SHA-256
         run: |
-          keytool -list -v \
-            -keystore "$HOME/.android/debug.keystore" \
-            -storepass android \
-            -alias androiddebugkey | grep SHA256
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          sha256sum "$APK"
 
       - name: Upload প্রেমবাজ APK
         uses: actions/upload-artifact@v4
         with:
-          name: প্রেমবাজ-APK
+          name: PREMBAJ-AI-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
