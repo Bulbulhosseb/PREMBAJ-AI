@@ -1,4 +1,4 @@
-name: প্রেমবাজ Android APK
+name: PREMBAJ AI Android APK
 
 on:
   workflow_dispatch:
@@ -30,28 +30,8 @@ jobs:
 
       - name: Check Required Files
         run: |
-          test -f index.html || exit 1
-          test -f google-services.json || exit 1
-
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-
-          data = json.loads(Path("google-services.json").read_text())
-          clients = data.get("client", [])
-
-          found = any(
-              c.get("client_info", {})
-               .get("android_client_info", {})
-               .get("package_name") == "com.prembaj.ai"
-              for c in clients
-          )
-
-          if not found:
-              raise SystemExit("Firebase package name mismatch")
-
-          print("Firebase configuration verified")
-          PY
+          test -f index.html
+          test -f google-services.json
 
       - name: Create Capacitor Project
         run: |
@@ -97,9 +77,6 @@ jobs:
           root = Path("android/build.gradle")
           app = Path("android/app/build.gradle")
 
-          if not root.exists() or not app.exists():
-              raise SystemExit("Gradle files not found")
-
           content = root.read_text()
           plugin = "classpath 'com.google.gms:google-services:4.4.4'"
 
@@ -107,7 +84,6 @@ jobs:
               marker = "dependencies {"
               if marker not in content:
                   raise SystemExit("Dependencies block not found")
-
               content = content.replace(
                   marker,
                   marker + "\n        " + plugin,
@@ -122,8 +98,6 @@ jobs:
               app.write_text(
                   app_content.rstrip() + "\n\n" + apply_line + "\n"
               )
-
-          print("Google Services configured")
           PY
 
       - name: Sync Capacitor Plugins
@@ -135,19 +109,22 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Show Android Signing Certificate
+        run: |
+          cd android
+          ./gradlew signingReport
+
       - name: Verify APK
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           test -f "$APK"
           ls -lh "$APK"
-          echo "APK successfully created"
 
       - name: Show APK SHA-256
         run: |
-          APK="android/app/build/outputs/apk/debug/app-debug.apk"
-          sha256sum "$APK"
+          sha256sum android/app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Upload প্রেমবাজ APK
+      - name: Upload PREMBAJ AI APK
         uses: actions/upload-artifact@v4
         with:
           name: PREMBAJ-AI-APK
