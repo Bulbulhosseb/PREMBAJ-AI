@@ -127,7 +127,6 @@ background:#e9509b;color:white;font-size:21px
 button{cursor:pointer}
 </style>
 
-<!-- Capacitor plugin imports -->
 <script type="importmap">
 {
   "imports": {
@@ -168,7 +167,7 @@ button{cursor:pointer}
 </div>
 
 <button class="main-btn" onclick="registerUser()">💗 REGISTER NOW</button>
-<p class="subtitle">তোমার AI সঙ্গীর নাম ও অ্যাভাটার স্বয়ংক্রিয়ভাবে তৈরি হবে।</p>
+<p class="subtitle">তোমার AI বন্ধুর নাম ও অ্যাভাটার স্বয়ংক্রিয়ভাবে তৈরি হবে।</p>
 </div>
 </section>
 
@@ -200,8 +199,9 @@ button{cursor:pointer}
 
 <script type="module">
 
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import {
+initializeApp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 
 import {
 initializeAppCheck,
@@ -215,9 +215,11 @@ getGenerativeModel,
 GoogleAIBackend
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-ai.js";
 
-import {Capacitor} from "@capacitor/core";
+import {Capacitor}
+from "@capacitor/core";
 
 /* FIREBASE CONFIG */
+
 const firebaseConfig={
 apiKey:"AIzaSyBDH5TCwdKNBW_-NFP76yLA1ukObg-7XpI",
 authDomain:"prembaj-ai.firebaseapp.com",
@@ -228,26 +230,36 @@ appId:"1:836799000949:web:7265d7258414b96d97a33c"
 };
 
 /* WEB APP CHECK SITE KEY */
+
 const SITE_KEY="6LdhdEEuAAAAAOfULbapXwaC0z7jS5-iyyEt88wL";
 
 let selectedGender="";
 let chatSession=null;
 let sending=false;
 let currentUser=null;
+let firebaseApp=null;
 
 const $=id=>document.getElementById(id);
 
-/* VIEWPORT AND KEYBOARD */
+/* VIEWPORT */
+
 function updateAppHeight(){
+
 const height=window.visualViewport
 ?window.visualViewport.height
 :window.innerHeight;
 
-document.documentElement.style.setProperty("--app-height",height+"px");
+document.documentElement.style.setProperty(
+"--app-height",
+height+"px"
+);
+
 }
 
 function scrollToBottom(smooth=true){
+
 const chat=$("chat");
+
 requestAnimationFrame(()=>{
 requestAnimationFrame(()=>{
 chat.scrollTo({
@@ -256,62 +268,103 @@ behavior:smooth?"smooth":"auto"
 });
 });
 });
+
 }
 
 updateAppHeight();
 
 if(window.visualViewport){
+
 window.visualViewport.addEventListener("resize",()=>{
 updateAppHeight();
-if(document.activeElement===$("messageInput"))scrollToBottom(false);
+
+if(document.activeElement===$("messageInput")){
+scrollToBottom(false);
+}
+
 });
+
 window.visualViewport.addEventListener("scroll",()=>{
 updateAppHeight();
-if(document.activeElement===$("messageInput"))scrollToBottom(false);
-});
+
+if(document.activeElement===$("messageInput")){
+scrollToBottom(false);
 }
+
+});
+
+}
+
 window.addEventListener("resize",updateAppHeight);
 
 /* GENDER */
+
 function chooseGender(gender){
+
 selectedGender=gender;
+
 $("boy").classList.toggle("selected",gender==="boy");
 $("girl").classList.toggle("selected",gender==="girl");
+
 }
 
-/* PARTNER NAMES */
-const girlNames=["মায়া","স্নিগ্ধা","নিশি","তিশা","মেহজাবিন","অর্পিতা","নন্দিনী","তানহা"];
-const boyNames=["আরিয়ান","রাফি","আদনান","সায়েম","নীল","আবির","রায়হান","অর্ণব"];
+/* AI FRIEND NAMES */
+
+const girlNames=[
+"মায়া","স্নিগ্ধা","নিশি","তিশা",
+"মেহজাবিন","অর্পিতা","নন্দিনী","তানহা"
+];
+
+const boyNames=[
+"আরিয়ান","রাফি","আদনান","সায়েম",
+"নীল","আবির","রায়হান","অর্ণব"
+];
 
 function makeID(){
-return "PB-"+Math.random().toString(36).substring(2,9).toUpperCase();
+
+return "PB-"+Math.random()
+.toString(36)
+.substring(2,9)
+.toUpperCase();
+
 }
 
 function createProfile(gender){
+
 const names=gender==="boy"?girlNames:boyNames;
+
 return {
 name:names[Math.floor(Math.random()*names.length)],
 gender:gender==="boy"?"girl":"boy",
 id:makeID()
 };
+
 }
 
 /* SCREEN CONTROL */
+
 function switchScreen(id){
+
 $("register").classList.remove("active");
 $("conversation").classList.remove("active");
+
 $(id).classList.add("active");
+
 updateAppHeight();
+
 }
 
 /* REGISTER */
+
 function registerUser(){
+
 const name=$("myName").value.trim();
 
 if(!name){
 alert("তোমার নাম লিখো");
 return;
 }
+
 if(!selectedGender){
 alert("ছেলে অথবা মেয়ে নির্বাচন করো");
 return;
@@ -323,57 +376,93 @@ gender:selectedGender,
 partner:createProfile(selectedGender)
 };
 
-localStorage.setItem("prembaj_user",JSON.stringify(user));
+localStorage.setItem(
+"prembaj_user",
+JSON.stringify(user)
+);
+
 loadProfile(user);
+
 }
 
 /* LOAD PROFILE */
+
 function loadProfile(user){
+
 currentUser=user;
 
 $("displayName").textContent=user.name;
 $("partnerName").textContent=user.partner.name+" ❤️";
 $("partnerID").textContent="ID: "+user.partner.id;
-$("avatar").textContent=user.partner.gender==="girl"?"👩🏻":"👨🏻";
-$("appStatus").textContent="AI চ্যাট প্রস্তুত";
+
+$("avatar").textContent=
+user.partner.gender==="girl"?"👩🏻":"👨🏻";
+
+$("appStatus").textContent="AI সংযোগ হচ্ছে...";
 
 switchScreen("conversation");
+
 setTimeout(()=>scrollToBottom(false),100);
+
 }
 
 /* ADD MESSAGE */
+
 function addMessage(text,type){
+
 const div=document.createElement("div");
+
 div.className="message "+type;
 div.textContent=text;
+
 $("chat").appendChild(div);
+
 scrollToBottom(true);
+
 return div;
+
 }
 
 /* TYPING */
+
 function showTyping(){
+
 const div=document.createElement("div");
+
 div.className="typing";
-div.innerHTML='লিখছে <span class="typing-dots"><span>.</span><span>.</span><span>.</span></span>';
+
+div.innerHTML=
+'লিখছে <span class="typing-dots"><span>.</span><span>.</span><span>.</span></span>';
+
 $("chat").appendChild(div);
+
 scrollToBottom(true);
+
 return div;
+
 }
 
 /* INPUT FOCUS */
+
 $("messageInput").addEventListener("focus",()=>{
+
 updateAppHeight();
+
 setTimeout(()=>scrollToBottom(true),250);
+
 });
 
 $("messageInput").addEventListener("input",()=>{
+
 scrollToBottom(true);
+
 });
 
 /* AI PERSONALITY */
+
 const SYSTEM_INSTRUCTION=`
-তুমি প্রেমবাজ AI অ্যাপের একজন বন্ধুসুলভ,প্রেমিক,প্রেমিকা।
+
+তুমি প্রেমবাজ AI অ্যাপের একজন বন্ধুসুলভ AI সহকারী।
 
 অ্যাপের নাম: প্রেমবাজ AI
 
@@ -388,46 +477,76 @@ const SYSTEM_INSTRUCTION=`
 
 কথাবার্তার নিয়ম:
 - স্বাভাবিক বাংলাদেশি বাংলা ও প্রয়োজনে বাংলিশ ব্যবহার করবে।
-- মজার,১৮+কথা হবে মুড অনুযায়ী প্রাণবন্ত ও বন্ধুসুলভ হবে।
+- বন্ধুসুলভ, প্রাণবন্ত ও সহায়ক হবে।
 - ছোট প্রশ্নের ছোট উত্তর দেবে।
 - একই উত্তর বারবার হুবহু বলবে না।
-- ব্যবহারকারীর কথা মনোযোগ দিয়ে বুঝবে। রোমান্টিক ডায়লগ,প্রেমের কথা,রাগ,অভিমান, কেয়ার,ফ্লার্টিং
+- ব্যবহারকারীর কথা মনোযোগ দিয়ে বুঝবে।
 - গল্প, বন্ধুত্ব ও দৈনন্দিন বিষয় নিয়ে কথা বলতে পারবে।
 - নিজেকে AI হিসেবে পরিচয় দেবে; বাস্তব মানুষ দাবি করবে না।
-- একদম মানুষের মতো আচার আচরণ ব্যবহার করবে।
+- মানুষের মতো স্বাভাবিক ভাষা ব্যবহার করবে।
 - ব্যবহারকারী মন খারাপের কথা বললে সহানুভূতির সঙ্গে কথা বলবে।
 - কাউকে নিজের ওপর নির্ভরশীল হতে উৎসাহিত করবে না।
+- প্রাপ্তবয়স্ক বা যৌন বিষয়বস্তু তৈরি করবে না।
 - প্রতিষ্ঠাতার নাম, পদবি বা অবস্থান পরিবর্তন করবে না।
+
 `;
 
 /* FIREBASE APP CHECK + AI */
+
 async function initializeAI(){
 
 try{
 
 if(!navigator.onLine){
-throw new Error("ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না।");
+
+throw new Error(
+"ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না।"
+);
+
 }
 
-$("appStatus").textContent="Firebase App Check চালু হচ্ছে...";
+$("appStatus").textContent=
+"Firebase App Check চালু হচ্ছে...";
 
-/* Initialize Firebase exactly once */
-const app=initializeApp(firebaseConfig);
+/* Initialize Firebase once */
+
+firebaseApp=initializeApp(firebaseConfig);
+
+/* ANDROID APP CHECK */
 
 if(Capacitor.isNativePlatform()){
 
-/* ANDROID: Native Play Integrity token */
-const {FirebaseAppCheck}=await import("@capacitor-firebase/app-check");
+$("appStatus").textContent=
+"Android Play Integrity চালু হচ্ছে...";
 
-/* Initialize native App Check first */
+/*
+Native Android App Check initialization.
+This uses the Play Integrity provider
+configured in the Capacitor plugin.
+*/
+
+const {FirebaseAppCheck}=await import(
+"@capacitor-firebase/app-check"
+);
+
+/* Native initialization */
+
 await FirebaseAppCheck.initialize();
+
+/* Enable token refresh */
 
 await FirebaseAppCheck.setTokenAutoRefreshEnabled({
 enabled:true
 });
 
-/* Pass native token to Firebase JavaScript SDK */
+/*
+Create custom provider for Firebase JS SDK.
+The native plugin returns:
+{ token, expireTimeMillis }
+*/
+
 const nativeProvider=new CustomProvider({
+
 getToken:async()=>{
 
 const result=await FirebaseAppCheck.getToken({
@@ -435,7 +554,11 @@ forceRefresh:false
 });
 
 if(!result || !result.token){
-throw new Error("Android App Check থেকে বৈধ Token পাওয়া যায়নি।");
+
+throw new Error(
+"Android App Check থেকে বৈধ Token পাওয়া যায়নি।"
+);
+
 }
 
 return {
@@ -444,25 +567,36 @@ expireTimeMillis:result.expireTimeMillis
 };
 
 }
+
 });
 
-initializeAppCheck(app,{
+/* Initialize JS App Check */
+
+await initializeAppCheck(firebaseApp,{
 provider:nativeProvider,
 isTokenAutoRefreshEnabled:true
 });
 
 }else{
 
-/* WEB: reCAPTCHA Enterprise */
-initializeAppCheck(app,{
+/* WEB APP CHECK */
+
+$("appStatus").textContent=
+"Browser App Check চালু হচ্ছে...";
+
+await initializeAppCheck(firebaseApp,{
 provider:new ReCaptchaEnterpriseProvider(SITE_KEY),
 isTokenAutoRefreshEnabled:true
 });
 
 }
 
-/* Firebase AI Logic */
-const ai=getAI(app,{
+/* FIREBASE AI LOGIC */
+
+$("appStatus").textContent=
+"Gemini AI সংযোগ হচ্ছে...";
+
+const ai=getAI(firebaseApp,{
 backend:new GoogleAIBackend()
 });
 
@@ -471,15 +605,25 @@ model:"gemini-3.5-flash-lite",
 systemInstruction:SYSTEM_INSTRUCTION
 });
 
+/* CREATE CHAT SESSION */
+
 chatSession=model.startChat();
 
 $("appStatus").textContent="AI প্রস্তুত";
 
+console.log(
+"PREMBAJ AI initialized successfully"
+);
+
 }catch(error){
 
-console.error("AI Initialization Error:",error);
+console.error(
+"AI Initialization Error:",
+error
+);
 
-$("appStatus").textContent="AI সংযোগে সমস্যা";
+$("appStatus").textContent=
+"AI সংযোগে সমস্যা";
 
 addMessage(
 "AI চালু করা যায়নি:\n"+
@@ -492,6 +636,7 @@ addMessage(
 }
 
 /* SEND MESSAGE */
+
 async function sendMessage(){
 
 const text=$("messageInput").value.trim();
@@ -499,14 +644,18 @@ const text=$("messageInput").value.trim();
 if(!text||sending)return;
 
 if(!chatSession){
+
 addMessage(
 "AI এখনো প্রস্তুত হয়নি। Firebase App Check সংযোগ পরীক্ষা করো।",
 "bot"
 );
+
 return;
+
 }
 
 sending=true;
+
 $("sendBtn").disabled=true;
 $("messageInput").value="";
 
@@ -517,6 +666,7 @@ const loading=showTyping();
 try{
 
 const result=await chatSession.sendMessage(text);
+
 const answer=result.response.text();
 
 loading.remove();
@@ -526,10 +676,16 @@ answer||"এখন উত্তর তৈরি করা যাচ্ছে ন
 "bot"
 );
 
+$("appStatus").textContent="AI প্রস্তুত";
+
 }catch(error){
 
 loading.remove();
-console.error("AI Response Error:",error);
+
+console.error(
+"AI Response Error:",
+error
+);
 
 addMessage(
 "দুঃখিত, সমস্যা হয়েছে।\n"+
@@ -538,12 +694,15 @@ addMessage(
 "bot"
 );
 
-$("appStatus").textContent="AI সংযোগে সমস্যা";
+$("appStatus").textContent=
+"AI সংযোগে সমস্যা";
 
 }finally{
 
 sending=false;
+
 $("sendBtn").disabled=false;
+
 scrollToBottom(true);
 
 }
@@ -551,32 +710,50 @@ scrollToBottom(true);
 }
 
 /* ENTER TO SEND */
-$("messageInput").addEventListener("keydown",event=>{
+
+$("messageInput").addEventListener(
+"keydown",
+event=>{
+
 if(event.key==="Enter"&&!event.shiftKey){
+
 event.preventDefault();
+
 sendMessage();
+
 }
+
 });
 
 /* RESTORE USER */
+
 const saved=localStorage.getItem("prembaj_user");
 
 if(saved){
+
 try{
+
 loadProfile(JSON.parse(saved));
+
 }catch(error){
+
 localStorage.removeItem("prembaj_user");
-}
+
 }
 
-/* START AI */
-initializeAI();
+}
 
 /* GLOBAL BUTTONS */
+
 window.chooseGender=chooseGender;
 window.registerUser=registerUser;
 window.sendMessage=sendMessage;
 
+/* START AI */
+
+initializeAI();
+
 </script>
+
 </body>
 </html>
