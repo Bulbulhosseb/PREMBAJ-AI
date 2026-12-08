@@ -6,6 +6,15 @@
 <meta name="theme-color" content="#24152f">
 <title>প্রেমবাজ AI</title>
 
+<script type="importmap">
+{
+  "imports": {
+    "@capacitor-firebase/app-check": "https://esm.sh/@capacitor-firebase/app-check@7.5.0?external=@capacitor/core",
+    "@capacitor/core": "https://esm.sh/@capacitor/core@7.4.0"
+  }
+}
+</script>
+
 <style>
 *{box-sizing:border-box}
 :root{--app-height:100dvh}
@@ -99,7 +108,7 @@ border-bottom-right-radius:5px
 .typing{
 align-self:flex-start;background:#51375d;color:#f3d8f0;
 padding:11px 16px;border-radius:17px;border-bottom-left-radius:5px;
-font-size:13px;flex-shrink:0;animation:messageIn .2s ease-out
+font-size:13px;flex-shrink:0
 }
 .typing-dots span{display:inline-block;animation:typingBounce 1s infinite}
 .typing-dots span:nth-child(2){animation-delay:.15s}
@@ -126,342 +135,303 @@ background:#e9509b;color:white;font-size:21px
 #chat::-webkit-scrollbar-thumb{background:#a45b9e;border-radius:10px}
 button{cursor:pointer}
 </style>
-
-<script type="importmap">
-{
-  "imports": {
-    "@capacitor-firebase/app-check": "https://esm.sh/@capacitor-firebase/app-check@7.5.0?external=@capacitor/core",
-    "@capacitor/core": "https://esm.sh/@capacitor/core@7.4.0"
-  }
-}
-</script>
 </head>
 
 <body>
 
 <header>
-<div class="logo">💗</div>
-<div>
-<div class="brand">প্রেমবাজ</div>
-<div class="small" id="appStatus">স্বাগতম</div>
-</div>
+  <div class="logo">💗</div>
+  <div>
+    <div class="brand">প্রেমবাজ</div>
+    <div class="small" id="appStatus">স্বাগতম</div>
+  </div>
 </header>
 
 <section class="screen active" id="register">
-<div class="card">
-<div style="text-align:center;font-size:48px">💕</div>
-<h2>LOVE REGISTRATION</h2>
-<p class="subtitle">চলো, পরিচয় দিয়ে শুরু করি!</p>
+  <div class="card">
+    <div style="text-align:center;font-size:48px">💕</div>
+    <h2>LOVE REGISTRATION</h2>
+    <p class="subtitle">চলো, পরিচয় দিয়ে শুরু করি!</p>
 
-<label>তোমার নাম</label>
-<input id="myName" maxlength="40" placeholder="নিজের নাম লিখো">
+    <label>তোমার নাম</label>
+    <input id="myName" maxlength="40" placeholder="নিজের নাম লিখো">
 
-<label>তুমি কে?</label>
-<div class="gender">
-<button type="button" id="boy" onclick="chooseGender('boy')">
-<span class="emoji">👦</span> ছেলে
-</button>
-<button type="button" id="girl" onclick="chooseGender('girl')">
-<span class="emoji">👧</span> মেয়ে
-</button>
-</div>
+    <label>তুমি কে?</label>
+    <div class="gender">
+      <button type="button" id="boy">
+        <span class="emoji">👦</span> ছেলে
+      </button>
+      <button type="button" id="girl">
+        <span class="emoji">👧</span> মেয়ে
+      </button>
+    </div>
 
-<button class="main-btn" onclick="registerUser()">💗 REGISTER NOW</button>
-<p class="subtitle">তোমার AI বন্ধুর নাম ও অ্যাভাটার স্বয়ংক্রিয়ভাবে তৈরি হবে।</p>
-</div>
+    <button class="main-btn" id="registerBtn">💗 REGISTER NOW</button>
+    <p class="subtitle">তোমার AI বন্ধুর নাম ও অ্যাভাটার স্বয়ংক্রিয়ভাবে তৈরি হবে।</p>
+  </div>
 </section>
 
 <section class="screen" id="conversation">
 
-<div class="profile">
-<div class="avatar" id="avatar">👩🏻</div>
-<div style="flex:1;min-width:0">
-<div style="font-size:18px;font-weight:bold" id="partnerName">মায়া ❤️</div>
-<div class="online">● Active</div>
-<div class="small" id="partnerID">ID: PB-10001</div>
-</div>
-</div>
+  <div class="profile">
+    <div class="avatar" id="avatar">👩🏻</div>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:18px;font-weight:bold" id="partnerName">মায়া ❤️</div>
+      <div class="online">● Active</div>
+      <div class="small" id="partnerID">ID: PB-10001</div>
+    </div>
+  </div>
 
-<div class="user-info">
-তোমার নাম: <span id="displayName"></span>
-</div>
+  <div class="user-info">
+    তোমার নাম: <span id="displayName"></span>
+  </div>
 
-<div id="chat">
-<div class="message bot">হ্যালো! 😊 কেমন আছো?</div>
-</div>
+  <div id="chat">
+    <div class="message bot">হ্যালো! 😊 কেমন আছো?</div>
+  </div>
 
-<div class="composer">
-<input id="messageInput" placeholder="মনের কথা লেখো..." maxlength="2000" autocomplete="off">
-<button id="sendBtn" onclick="sendMessage()">➤</button>
-</div>
+  <div class="composer">
+    <input id="messageInput" placeholder="মনের কথা লেখো..." maxlength="2000" autocomplete="off">
+    <button id="sendBtn">➤</button>
+  </div>
 
 </section>
 
 <script type="module">
 
 import {
-initializeApp
+  initializeApp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 
 import {
-initializeAppCheck,
-ReCaptchaEnterpriseProvider,
-CustomProvider
+  initializeAppCheck,
+  ReCaptchaEnterpriseProvider,
+  CustomProvider
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app-check.js";
 
 import {
-getAI,
-getGenerativeModel,
-GoogleAIBackend
+  getAI,
+  getGenerativeModel,
+  GoogleAIBackend
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-ai.js";
 
-import {Capacitor}
-from "@capacitor/core";
+import { Capacitor } from "@capacitor/core";
 
 /* FIREBASE CONFIG */
 
-const firebaseConfig={
-apiKey:"AIzaSyBDH5TCwdKNBW_-NFP76yLA1ukObg-7XpI",
-authDomain:"prembaj-ai.firebaseapp.com",
-projectId:"prembaj-ai",
-storageBucket:"prembaj-ai.firebasestorage.app",
-messagingSenderId:"836799000949",
-appId:"1:836799000949:web:7265d7258414b96d97a33c"
+const firebaseConfig = {
+  apiKey: "AIzaSyBDH5TCwdKNBW_-NFP76yLA1ukObg-7XpI",
+  authDomain: "prembaj-ai.firebaseapp.com",
+  projectId: "prembaj-ai",
+  storageBucket: "prembaj-ai.firebasestorage.app",
+  messagingSenderId: "836799000949",
+  appId: "1:836799000949:web:7265d7258414b96d97a33c"
 };
 
-/* WEB APP CHECK SITE KEY */
+/* WEB RECAPTCHA ENTERPRISE SITE KEY */
 
-const SITE_KEY="6LdhdEEuAAAAAOfULbapXwaC0z7jS5-iyyEt88wL";
+const SITE_KEY = "6LdhdEEuAAAAAOfULbapXwaC0z7jS5-iyyEt88wL";
 
-let selectedGender="";
-let chatSession=null;
-let sending=false;
-let currentUser=null;
-let firebaseApp=null;
+let selectedGender = "";
+let chatSession = null;
+let sending = false;
+let currentUser = null;
+let firebaseApp = null;
+let aiReady = false;
 
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 /* VIEWPORT */
 
-function updateAppHeight(){
+function updateAppHeight() {
+  const height = window.visualViewport
+    ? window.visualViewport.height
+    : window.innerHeight;
 
-const height=window.visualViewport
-?window.visualViewport.height
-:window.innerHeight;
-
-document.documentElement.style.setProperty(
-"--app-height",
-height+"px"
-);
-
+  document.documentElement.style.setProperty(
+    "--app-height",
+    height + "px"
+  );
 }
 
-function scrollToBottom(smooth=true){
+function scrollToBottom(smooth = true) {
+  const chat = $("chat");
 
-const chat=$("chat");
-
-requestAnimationFrame(()=>{
-requestAnimationFrame(()=>{
-chat.scrollTo({
-top:chat.scrollHeight,
-behavior:smooth?"smooth":"auto"
-});
-});
-});
-
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      chat.scrollTo({
+        top: chat.scrollHeight,
+        behavior: smooth ? "smooth" : "auto"
+      });
+    });
+  });
 }
 
 updateAppHeight();
 
-if(window.visualViewport){
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", () => {
+    updateAppHeight();
+    if (document.activeElement === $("messageInput")) {
+      scrollToBottom(false);
+    }
+  });
 
-window.visualViewport.addEventListener("resize",()=>{
-updateAppHeight();
-
-if(document.activeElement===$("messageInput")){
-scrollToBottom(false);
+  window.visualViewport.addEventListener("scroll", () => {
+    updateAppHeight();
+  });
 }
 
-});
-
-window.visualViewport.addEventListener("scroll",()=>{
-updateAppHeight();
-
-if(document.activeElement===$("messageInput")){
-scrollToBottom(false);
-}
-
-});
-
-}
-
-window.addEventListener("resize",updateAppHeight);
+window.addEventListener("resize", updateAppHeight);
 
 /* GENDER */
 
-function chooseGender(gender){
+function chooseGender(gender) {
+  selectedGender = gender;
 
-selectedGender=gender;
-
-$("boy").classList.toggle("selected",gender==="boy");
-$("girl").classList.toggle("selected",gender==="girl");
-
+  $("boy").classList.toggle("selected", gender === "boy");
+  $("girl").classList.toggle("selected", gender === "girl");
 }
+
+$("boy").addEventListener("click", () => chooseGender("boy"));
+$("girl").addEventListener("click", () => chooseGender("girl"));
 
 /* AI FRIEND NAMES */
 
-const girlNames=[
-"মায়া","স্নিগ্ধা","নিশি","তিশা",
-"মেহজাবিন","অর্পিতা","নন্দিনী","তানহা"
+const girlNames = [
+  "মায়া","স্নিগ্ধা","নিশি","তিশা",
+  "মেহজাবিন","অর্পিতা","নন্দিনী","তানহা"
 ];
 
-const boyNames=[
-"আরিয়ান","রাফি","আদনান","সায়েম",
-"নীল","আবির","রায়হান","অর্ণব"
+const boyNames = [
+  "আরিয়ান","রাফি","আদনান","সায়েম",
+  "নীল","আবির","রায়হান","অর্ণব"
 ];
 
-function makeID(){
-
-return "PB-"+Math.random()
-.toString(36)
-.substring(2,9)
-.toUpperCase();
-
+function makeID() {
+  return "PB-" + Math.random()
+    .toString(36)
+    .substring(2, 9)
+    .toUpperCase();
 }
 
-function createProfile(gender){
+function createProfile(gender) {
+  const names = gender === "boy" ? girlNames : boyNames;
 
-const names=gender==="boy"?girlNames:boyNames;
-
-return {
-name:names[Math.floor(Math.random()*names.length)],
-gender:gender==="boy"?"girl":"boy",
-id:makeID()
-};
-
+  return {
+    name: names[Math.floor(Math.random() * names.length)],
+    gender: gender === "boy" ? "girl" : "boy",
+    id: makeID()
+  };
 }
 
 /* SCREEN CONTROL */
 
-function switchScreen(id){
+function switchScreen(id) {
+  $("register").classList.remove("active");
+  $("conversation").classList.remove("active");
 
-$("register").classList.remove("active");
-$("conversation").classList.remove("active");
-
-$(id).classList.add("active");
-
-updateAppHeight();
-
+  $(id).classList.add("active");
+  updateAppHeight();
 }
 
 /* REGISTER */
 
-function registerUser(){
+function registerUser() {
+  const name = $("myName").value.trim();
 
-const name=$("myName").value.trim();
+  if (!name) {
+    alert("তোমার নাম লিখো");
+    return;
+  }
 
-if(!name){
-alert("তোমার নাম লিখো");
-return;
-}
+  if (!selectedGender) {
+    alert("ছেলে অথবা মেয়ে নির্বাচন করো");
+    return;
+  }
 
-if(!selectedGender){
-alert("ছেলে অথবা মেয়ে নির্বাচন করো");
-return;
-}
+  const user = {
+    name,
+    gender: selectedGender,
+    partner: createProfile(selectedGender)
+  };
 
-const user={
-name:name,
-gender:selectedGender,
-partner:createProfile(selectedGender)
-};
-
-localStorage.setItem(
-"prembaj_user",
-JSON.stringify(user)
-);
-
-loadProfile(user);
-
+  localStorage.setItem("prembaj_user", JSON.stringify(user));
+  loadProfile(user);
 }
 
 /* LOAD PROFILE */
 
-function loadProfile(user){
+function loadProfile(user) {
+  currentUser = user;
 
-currentUser=user;
+  $("displayName").textContent = user.name;
+  $("partnerName").textContent = user.partner.name + " ❤️";
+  $("partnerID").textContent = "ID: " + user.partner.id;
 
-$("displayName").textContent=user.name;
-$("partnerName").textContent=user.partner.name+" ❤️";
-$("partnerID").textContent="ID: "+user.partner.id;
+  $("avatar").textContent =
+    user.partner.gender === "girl" ? "👩🏻" : "👨🏻";
 
-$("avatar").textContent=
-user.partner.gender==="girl"?"👩🏻":"👨🏻";
+  switchScreen("conversation");
 
-$("appStatus").textContent="AI সংযোগ হচ্ছে...";
+  $("appStatus").textContent = "AI সংযোগ হচ্ছে...";
 
-switchScreen("conversation");
-
-setTimeout(()=>scrollToBottom(false),100);
-
+  setTimeout(() => scrollToBottom(false), 100);
 }
+
+$("registerBtn").addEventListener("click", registerUser);
 
 /* ADD MESSAGE */
 
-function addMessage(text,type){
+function addMessage(text, type) {
+  const div = document.createElement("div");
 
-const div=document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
 
-div.className="message "+type;
-div.textContent=text;
+  $("chat").appendChild(div);
+  scrollToBottom(true);
 
-$("chat").appendChild(div);
-
-scrollToBottom(true);
-
-return div;
-
+  return div;
 }
 
 /* TYPING */
 
-function showTyping(){
+function showTyping() {
+  const div = document.createElement("div");
 
-const div=document.createElement("div");
+  div.className = "typing";
 
-div.className="typing";
+  const label = document.createTextNode("লিখছে ");
 
-div.innerHTML=
-'লিখছে <span class="typing-dots"><span>.</span><span>.</span><span>.</span></span>';
+  const dots = document.createElement("span");
+  dots.className = "typing-dots";
 
-$("chat").appendChild(div);
+  for (let i = 0; i < 3; i++) {
+    const dot = document.createElement("span");
+    dot.textContent = ".";
+    dots.appendChild(dot);
+  }
 
-scrollToBottom(true);
+  div.appendChild(label);
+  div.appendChild(dots);
 
-return div;
+  $("chat").appendChild(div);
+  scrollToBottom(true);
 
+  return div;
 }
 
 /* INPUT FOCUS */
 
-$("messageInput").addEventListener("focus",()=>{
-
-updateAppHeight();
-
-setTimeout(()=>scrollToBottom(true),250);
-
-});
-
-$("messageInput").addEventListener("input",()=>{
-
-scrollToBottom(true);
-
+$("messageInput").addEventListener("focus", () => {
+  updateAppHeight();
+  setTimeout(() => scrollToBottom(true), 250);
 });
 
 /* AI PERSONALITY */
 
-const SYSTEM_INSTRUCTION=`
-
+const SYSTEM_INSTRUCTION = `
 তুমি প্রেমবাজ AI অ্যাপের একজন বন্ধুসুলভ AI সহকারী।
 
 অ্যাপের নাম: প্রেমবাজ AI
@@ -486,268 +456,229 @@ const SYSTEM_INSTRUCTION=`
 - মানুষের মতো স্বাভাবিক ভাষা ব্যবহার করবে।
 - ব্যবহারকারী মন খারাপের কথা বললে সহানুভূতির সঙ্গে কথা বলবে।
 - কাউকে নিজের ওপর নির্ভরশীল হতে উৎসাহিত করবে না।
-- প্রাপ্তবয়স্ক বা যৌন বিষয়বস্তু তৈরি করবে না।
+- যৌন বা অনুপযুক্ত বিষয়বস্তু তৈরি করবে না।
 - প্রতিষ্ঠাতার নাম, পদবি বা অবস্থান পরিবর্তন করবে না।
-
 `;
 
-/* FIREBASE APP CHECK + AI */
+/* FIREBASE APP CHECK + AI INITIALIZATION */
 
-async function initializeAI(){
+async function initializeAI() {
+  if (aiReady) return;
 
-try{
+  try {
+    if (!navigator.onLine) {
+      throw new Error("ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না।");
+    }
 
-if(!navigator.onLine){
+    $("appStatus").textContent = "Firebase চালু হচ্ছে...";
 
-throw new Error(
-"ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না।"
-);
+    const isNative = Capacitor.isNativePlatform();
 
-}
+    /*
+      IMPORTANT:
+      Native App Check must be initialized before
+      Firebase AI requests.
+    */
 
-$("appStatus").textContent=
-"Firebase App Check চালু হচ্ছে...";
+    let nativeAppCheck = null;
 
-/* Initialize Firebase once */
+    if (isNative) {
+      $("appStatus").textContent = "Android App Check চালু হচ্ছে...";
 
-firebaseApp=initializeApp(firebaseConfig);
+      const plugin = await import("@capacitor-firebase/app-check");
 
-/* ANDROID APP CHECK */
+      nativeAppCheck = plugin.FirebaseAppCheck;
 
-if(Capacitor.isNativePlatform()){
+      // Native Play Integrity initialization
+      await nativeAppCheck.initialize();
 
-$("appStatus").textContent=
-"Android Play Integrity চালু হচ্ছে...";
+      await nativeAppCheck.setTokenAutoRefreshEnabled({
+        enabled: true
+      });
+    }
 
-/*
-Native Android App Check initialization.
-This uses the Play Integrity provider
-configured in the Capacitor plugin.
-*/
+    /*
+      Initialize Firebase JavaScript app
+    */
 
-const {FirebaseAppCheck}=await import(
-"@capacitor-firebase/app-check"
-);
+    firebaseApp = initializeApp(firebaseConfig);
 
-/* Native initialization */
+    /*
+      Initialize JavaScript App Check
+    */
 
-await FirebaseAppCheck.initialize();
+    if (isNative) {
 
-/* Enable token refresh */
+      const nativeProvider = new CustomProvider({
+        getToken: async () => {
 
-await FirebaseAppCheck.setTokenAutoRefreshEnabled({
-enabled:true
-});
+          // Return the original native token result.
+          // Do not create a different token.
 
-/*
-Create custom provider for Firebase JS SDK.
-The native plugin returns:
-{ token, expireTimeMillis }
-*/
+          const tokenResult = await nativeAppCheck.getToken({
+            forceRefresh: false
+          });
 
-const nativeProvider=new CustomProvider({
+          if (!tokenResult || !tokenResult.token ||
+              !tokenResult.expireTimeMillis) {
+            throw new Error(
+              "Android App Check Token পাওয়া যায়নি।"
+            );
+          }
 
-getToken:async()=>{
+          return tokenResult;
+        }
+      });
 
-const result=await FirebaseAppCheck.getToken({
-forceRefresh:false
-});
+      await initializeAppCheck(firebaseApp, {
+        provider: nativeProvider,
+        isTokenAutoRefreshEnabled: true
+      });
 
-if(!result || !result.token){
+    } else {
 
-throw new Error(
-"Android App Check থেকে বৈধ Token পাওয়া যায়নি।"
-);
+      // Browser App Check
 
-}
+      await initializeAppCheck(firebaseApp, {
+        provider: new ReCaptchaEnterpriseProvider(SITE_KEY),
+        isTokenAutoRefreshEnabled: true
+      });
 
-return {
-token:result.token,
-expireTimeMillis:result.expireTimeMillis
-};
+    }
 
-}
+    /*
+      Firebase AI Logic
+    */
 
-});
+    $("appStatus").textContent = "Gemini AI সংযোগ হচ্ছে...";
 
-/* Initialize JS App Check */
+    const ai = getAI(firebaseApp, {
+      backend: new GoogleAIBackend()
+    });
 
-await initializeAppCheck(firebaseApp,{
-provider:nativeProvider,
-isTokenAutoRefreshEnabled:true
-});
+    const model = getGenerativeModel(ai, {
+      model: "gemini-3.5-flash-lite",
+      systemInstruction: SYSTEM_INSTRUCTION
+    });
 
-}else{
+    chatSession = model.startChat();
 
-/* WEB APP CHECK */
+    aiReady = true;
 
-$("appStatus").textContent=
-"Browser App Check চালু হচ্ছে...";
+    $("appStatus").textContent = "AI প্রস্তুত";
 
-await initializeAppCheck(firebaseApp,{
-provider:new ReCaptchaEnterpriseProvider(SITE_KEY),
-isTokenAutoRefreshEnabled:true
-});
+    console.log("PREMBAJ AI initialized successfully");
 
-}
+  } catch (error) {
 
-/* FIREBASE AI LOGIC */
+    console.error("AI Initialization Error:", error);
 
-$("appStatus").textContent=
-"Gemini AI সংযোগ হচ্ছে...";
+    aiReady = false;
+    chatSession = null;
 
-const ai=getAI(firebaseApp,{
-backend:new GoogleAIBackend()
-});
+    $("appStatus").textContent = "AI সংযোগে সমস্যা";
 
-const model=getGenerativeModel(ai,{
-model:"gemini-3.5-flash-lite",
-systemInstruction:SYSTEM_INSTRUCTION
-});
-
-/* CREATE CHAT SESSION */
-
-chatSession=model.startChat();
-
-$("appStatus").textContent="AI প্রস্তুত";
-
-console.log(
-"PREMBAJ AI initialized successfully"
-);
-
-}catch(error){
-
-console.error(
-"AI Initialization Error:",
-error
-);
-
-$("appStatus").textContent=
-"AI সংযোগে সমস্যা";
-
-addMessage(
-"AI চালু করা যায়নি:\n"+
-(error.message||String(error)),
-"bot"
-);
-
-}
-
+    addMessage(
+      "AI চালু করা যায়নি:\n" +
+      (error.message || String(error)),
+      "bot"
+    );
+  }
 }
 
 /* SEND MESSAGE */
 
-async function sendMessage(){
+async function sendMessage() {
+  const text = $("messageInput").value.trim();
 
-const text=$("messageInput").value.trim();
+  if (!text || sending) return;
 
-if(!text||sending)return;
+  if (!chatSession) {
+    addMessage(
+      "AI এখনো প্রস্তুত হয়নি। ইন্টারনেট ও Firebase App Check পরীক্ষা করো।",
+      "bot"
+    );
+    return;
+  }
 
-if(!chatSession){
+  sending = true;
 
-addMessage(
-"AI এখনো প্রস্তুত হয়নি। Firebase App Check সংযোগ পরীক্ষা করো।",
-"bot"
-);
+  $("sendBtn").disabled = true;
+  $("messageInput").value = "";
 
-return;
+  addMessage(text, "me");
 
+  const loading = showTyping();
+
+  try {
+
+    const result = await chatSession.sendMessage(text);
+
+    const answer = result.response.text();
+
+    loading.remove();
+
+    addMessage(
+      answer || "এখন উত্তর তৈরি করা যাচ্ছে না। আবার চেষ্টা করো।",
+      "bot"
+    );
+
+    $("appStatus").textContent = "AI প্রস্তুত";
+
+  } catch (error) {
+
+    loading.remove();
+
+    console.error("AI Response Error:", error);
+
+    addMessage(
+      "দুঃখিত, সমস্যা হয়েছে।\n" +
+      "Code: " + (error.code || "unknown") +
+      "\n" + (error.message || String(error)),
+      "bot"
+    );
+
+    $("appStatus").textContent = "AI সংযোগে সমস্যা";
+
+  } finally {
+
+    sending = false;
+    $("sendBtn").disabled = false;
+
+    scrollToBottom(true);
+  }
 }
 
-sending=true;
+$("sendBtn").addEventListener("click", sendMessage);
 
-$("sendBtn").disabled=true;
-$("messageInput").value="";
-
-addMessage(text,"me");
-
-const loading=showTyping();
-
-try{
-
-const result=await chatSession.sendMessage(text);
-
-const answer=result.response.text();
-
-loading.remove();
-
-addMessage(
-answer||"এখন উত্তর তৈরি করা যাচ্ছে না। আবার চেষ্টা করো।",
-"bot"
-);
-
-$("appStatus").textContent="AI প্রস্তুত";
-
-}catch(error){
-
-loading.remove();
-
-console.error(
-"AI Response Error:",
-error
-);
-
-addMessage(
-"দুঃখিত, সমস্যা হয়েছে।\n"+
-"Code: "+(error.code||"unknown")+
-"\n"+(error.message||String(error)),
-"bot"
-);
-
-$("appStatus").textContent=
-"AI সংযোগে সমস্যা";
-
-}finally{
-
-sending=false;
-
-$("sendBtn").disabled=false;
-
-scrollToBottom(true);
-
-}
-
-}
-
-/* ENTER TO SEND */
-
-$("messageInput").addEventListener(
-"keydown",
-event=>{
-
-if(event.key==="Enter"&&!event.shiftKey){
-
-event.preventDefault();
-
-sendMessage();
-
-}
-
+$("messageInput").addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
 });
 
 /* RESTORE USER */
 
-const saved=localStorage.getItem("prembaj_user");
+const saved = localStorage.getItem("prembaj_user");
 
-if(saved){
-
-try{
-
-loadProfile(JSON.parse(saved));
-
-}catch(error){
-
-localStorage.removeItem("prembaj_user");
-
+if (saved) {
+  try {
+    loadProfile(JSON.parse(saved));
+  } catch (error) {
+    localStorage.removeItem("prembaj_user");
+  }
 }
 
-}
+/* NETWORK STATUS */
 
-/* GLOBAL BUTTONS */
+window.addEventListener("online", () => {
+  if (!aiReady) initializeAI();
+});
 
-window.chooseGender=chooseGender;
-window.registerUser=registerUser;
-window.sendMessage=sendMessage;
+window.addEventListener("offline", () => {
+  $("appStatus").textContent = "ইন্টারনেট সংযোগ নেই";
+});
 
 /* START AI */
 
