@@ -1,10 +1,11 @@
+
 name: PREMBAJ AI Android APK
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,6 +16,7 @@ concurrency:
 
 jobs:
   build:
+    name: Build Android APK
     runs-on: ubuntu-latest
 
     steps:
@@ -25,21 +27,26 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-          cache: gradle
 
       - name: Check Required Files
         run: |
-          test -f index.html
-          test -f google-services.json
+          test -f index.html || {
+            echo "ERROR: index.html not found"
+            exit 1
+          }
 
-      - name: Create Capacitor Project
+          test -f google-services.json || {
+            echo "ERROR: google-services.json not found"
+            exit 1
+          }
+
+      - name: Create Package Configuration
         run: |
           mkdir -p www
 
@@ -70,80 +77,65 @@ jobs:
           }
           EOF
 
-          npm install --no-audit --no-fund
+      - name: Install Dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Copy Website Files
+        run: |
           cp index.html www/index.html
-          npx cap add android
+
+      - name: Add Android Platform
+        run: npx cap add android
+
+      - name: Setup Firebase Configuration
+        run: |
           cp google-services.json android/app/google-services.json
 
-      - name: Configure Maven Repositories
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
+          if ! grep -q "com.google.gms:google-services" android/build.gradle; then
+            sed -i '/dependencies {/a\        classpath "com.google.gms:google-services:4.4.4"' android/build.gradle
+          fi
 
-          p = Path("android/build.gradle")
-          s = p.read_text()
-
-          plugin = "classpath 'com.google.gms:google-services:4.4.4'"
-
-          if plugin not in s:
-              marker = "dependencies {"
-              if marker not in s:
-                  raise SystemExit("Root dependencies block missing")
-              s = s.replace(marker, marker + "\n        " + plugin, 1)
-
-          p.write_text(s)
-          PY
-
-      - name: Configure App Google Services
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          p = Path("android/app/build.gradle")
-          s = p.read_text()
-          line = "apply plugin: 'com.google.gms.google-services'"
-
-          if line not in s:
-              s += "\n" + line + "\n"
-
-          p.write_text(s)
-          PY
+          if ! grep -q "com.google.gms.google-services" android/app/build.gradle; then
+            echo 'apply plugin: "com.google.gms.google-services"' >> android/app/build.gradle
+          fi
 
       - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Configure Gradle Retry
-        run: |
-          mkdir -p ~/.gradle
-          cat >> ~/.gradle/gradle.properties <<'EOF'
-          org.gradle.daemon=false
-          org.gradle.parallel=false
-          org.gradle.caching=true
-          org.gradle.workers.max=2
-          systemProp.org.gradle.internal.http.connectionTimeout=60000
-          systemProp.org.gradle.internal.http.socketTimeout=60000
-          EOF
+      - name: Setup Gradle Cache
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Build Android APK
-        working-directory: android
+        shell: bash
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug \
-            --no-daemon \
-            --max-workers=2 \
-            --refresh-dependencies
+          chmod +x android/gradlew
+
+          for attempt in 1 2 3; do
+            echo "Build attempt: $attempt"
+
+            if (cd android && ./gradlew assembleDebug --no-daemon --max-workers=2); then
+              echo "APK build successful!"
+              exit 0
+            fi
+
+            if [ "$attempt" -lt 3 ]; then
+              echo "Build failed. Waiting before retry..."
+              sleep 60
+            fi
+          done
+
+          echo "APK build failed after 3 attempts."
+          exit 1
 
       - name: Verify APK
         run: |
-          APK="android/app/build/outputs/apk/debug/app-debug.apk"
-          test -f "$APK"
-          ls -lh "$APK"
-          sha256sum "$APK"
+          test -f android/app/build/outputs/apk/debug/app-debug.apk
+          ls -lh android/app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Upload PREMBAJ AI APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: PREMBAJ-AI-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
