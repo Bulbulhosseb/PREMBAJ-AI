@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: prembaj-android-build
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,12 +25,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
 
       - name: Check Required Files
         run: |
@@ -64,65 +70,75 @@ jobs:
           }
           EOF
 
-          npm install
+          npm install --no-audit --no-fund
           cp index.html www/index.html
           npx cap add android
           cp google-services.json android/app/google-services.json
 
-      - name: Configure Google Services
+      - name: Configure Maven Repositories
         run: |
           python3 - <<'PY'
           from pathlib import Path
 
-          root = Path("android/build.gradle")
-          app = Path("android/app/build.gradle")
+          p = Path("android/build.gradle")
+          s = p.read_text()
 
-          content = root.read_text()
           plugin = "classpath 'com.google.gms:google-services:4.4.4'"
 
-          if plugin not in content:
+          if plugin not in s:
               marker = "dependencies {"
-              if marker not in content:
-                  raise SystemExit("Dependencies block not found")
-              content = content.replace(
-                  marker,
-                  marker + "\n        " + plugin,
-                  1
-              )
-              root.write_text(content)
+              if marker not in s:
+                  raise SystemExit("Root dependencies block missing")
+              s = s.replace(marker, marker + "\n        " + plugin, 1)
 
-          app_content = app.read_text()
-          apply_line = "apply plugin: 'com.google.gms.google-services'"
-
-          if apply_line not in app_content:
-              app.write_text(
-                  app_content.rstrip() + "\n\n" + apply_line + "\n"
-              )
+          p.write_text(s)
           PY
 
-      - name: Sync Capacitor Plugins
+      - name: Configure App Google Services
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          line = "apply plugin: 'com.google.gms.google-services'"
+
+          if line not in s:
+              s += "\n" + line + "\n"
+
+          p.write_text(s)
+          PY
+
+      - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Build Android APK
+      - name: Configure Gradle Retry
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          mkdir -p ~/.gradle
+          cat >> ~/.gradle/gradle.properties <<'EOF'
+          org.gradle.daemon=false
+          org.gradle.parallel=false
+          org.gradle.caching=true
+          org.gradle.workers.max=2
+          systemProp.org.gradle.internal.http.connectionTimeout=60000
+          systemProp.org.gradle.internal.http.socketTimeout=60000
+          EOF
 
-      - name: Show Android Signing Certificate
+      - name: Build Android APK
+        working-directory: android
         run: |
-          cd android
-          ./gradlew signingReport
+          chmod +x gradlew
+          ./gradlew assembleDebug \
+            --no-daemon \
+            --max-workers=2 \
+            --refresh-dependencies
 
       - name: Verify APK
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           test -f "$APK"
           ls -lh "$APK"
-
-      - name: Show APK SHA-256
-        run: |
-          sha256sum android/app/build/outputs/apk/debug/app-debug.apk
+          sha256sum "$APK"
 
       - name: Upload PREMBAJ AI APK
         uses: actions/upload-artifact@v4
@@ -130,3 +146,4 @@ jobs:
           name: PREMBAJ-AI-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 14
